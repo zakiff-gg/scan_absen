@@ -11286,7 +11286,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             var lg = S.bonLog.filter(function (x) { return x.id === h.id; })[0];
             if (h.status === 'SUKSES') {
               S.bonMenunggu[it.uid] = it.jumlah;
-              if (lg) lg.status = 'ok';
+              if (lg) { lg.status = 'ok'; lg.pesan = h.peringatan || ''; }
+              if (h.peringatan) toast('warn', (lg ? lg.nama : it.uid) + ': tetap tercatat', h.peringatan, 5000);
             } else {
               var msg = h.pesan || 'Gagal';
               if (lg) { lg.status = 'gagal'; lg.pesan = msg; }
@@ -11319,8 +11320,16 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         var k = document.createElement('div');
         k.className = 'ket';
         var d = new Date(x.ts);
-        k.innerText = [rupiah(x.jumlah), pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + ' ' + hhmm(d), x.pesan].filter(Boolean).join(' \u00b7 ');
+        var peringatan = x.status === 'ok' && x.pesan;
+        k.innerText = [rupiah(x.jumlah), pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + ' ' + hhmm(d), peringatan ? '' : x.pesan].filter(Boolean).join(' \u00b7 ');
         kiri.appendChild(n); kiri.appendChild(k);
+        if (peringatan) {
+          var w = document.createElement('div');
+          w.className = 'ket';
+          w.style.color = 'var(--warn)';
+          w.innerText = '\u26a0 ' + x.pesan;
+          kiri.appendChild(w);
+        }
         var st = document.createElement('div');
         st.className = 'st ' + x.status;
         st.innerText = x.status === 'ok' ? '\u2713 terkirim' : (x.status === 'gagal' ? '\u26a0 gagal' : '\u23f3 mengirim');
