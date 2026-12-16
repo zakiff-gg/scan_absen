@@ -10548,6 +10548,12 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             </div>
             <button id="dokBtnLanjutHal" class="hidden">Atur &amp; periksa halaman</button>
           </div>
+
+          <div class="card">
+            <button id="dokBtnDiag" class="ghost">Cek koneksi server</button>
+            <div class="hint" id="dokDiagHasil" style="margin-top:10px;line-height:1.6"></div>
+            <div class="hint" id="dokVersi" style="margin-top:6px;opacity:.65">Aplikasi v1.2 &middot; unggah bertahap</div>
+          </div>
         </div>
 
         <div id="dokStepHalaman" class="hidden">
@@ -11806,6 +11812,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     var dokRiwData = [], dokRiwJalan = false, dokRiwSekali = false;
     var dokHasilTerakhir = null, dokPdfJs = null;
     var dokAksiIdx = 0;
+    var dokDiagJalan = false;
 
     function dokClamp(v) { return v < 0 ? 0 : (v > 255 ? 255 : v); }
     function dokPenuh() {
@@ -12896,14 +12903,19 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
 
     // ---------- Kirim ke Drive + Spreadsheet ----------
-    // PDF dikirim BERTAHAP (per ±1,2 juta karakter base64), bukan satu request
-    // raksasa. Satu POST berisi seluruh PDF sering diputus browser HP walau
-    // sinyalnya bagus dan upload lain lancar; bagian kecil jauh lebih tahan
-    // gangguan dan bisa dilanjutkan tanpa mengulang dari awal.
-    // Nilai ini HARUS sama dengan ARSIP_MAKS_KARAKTER_BAGIAN di ArsipDok.gs.
-    var DOK_BAGIAN_KARAKTER = 1200000;
+    // PDF dikirim BERTAHAP, bukan satu request raksasa: satu POST berisi seluruh
+    // PDF sering diputus browser HP walau sinyalnya bagus dan upload lain lancar.
+    //
+    // Ukuran bagian dihitung dalam BYTE dan HARUS kelipatan 3. Dengan begitu
+    // base64 tiap potongan bisa disambung persis seperti base64 file utuh, dan
+    // HP hanya perlu menahan ±1,2 MB teks per bagian (bukan seluruh file).
+    // DOK_BAGIAN_BYTE * 4/3 harus <= ARSIP_MAKS_KARAKTER_BAGIAN di ArsipDok.gs.
+    var DOK_BAGIAN_BYTE = 900000;                 // = 1.200.000 karakter base64
     var DOK_COBA_BAGIAN = 4;
+    var DOK_VERSI = '1.2';
     var dokUnggah = null;
+    var dokPakaiForm = false;   // true = transport form-urlencoded (seperti absensi)
+    var dokTransport = '';
 
     function dokSetKirim(on, label) {
       var b = el('dokBtnKirim');
@@ -12947,6 +12959,63 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       });
     }
 
+    function dokBatas(p, ms) {
+      return new Promise(function (resolve, reject) {
+        var selesai = false;
+        var t = setTimeout(function () {
+          if (selesai) return;
+          selesai = true;
+          reject(new Error('waktu habis'));
+        }, ms);
+        p.then(function (v) {
+          if (selesai) return;
+          selesai = true; clearTimeout(t); resolve(v);
+        }, function (e) {
+          if (selesai) return;
+          selesai = true; clearTimeout(t); reject(e);
+        });
+      });
+    }
+
+    // Transport cadangan: form-urlencoded, PERSIS seperti yang dipakai absensi
+    // dan pengajuan bon yang sudah terbukti jalan di HP ini. Dipakai otomatis
+    // bila XHR JSON gagal di tingkat jaringan.
+    function dokPostForm(body) {
+      var p = new URLSearchParams();
+      Object.keys(body).forEach(function (k) {
+        var v = body[k];
+        p.append(k, (v !== null && typeof v === 'object') ? JSON.stringify(v) : String(v == null ? '' : v));
+      });
+      return fetch(API_URL, { method: 'POST', body: p }).then(function (r) {
+        return r.text();
+      }).then(function (t) {
+        var o = null;
+        try { o = JSON.parse(t); } catch (e) {}
+        if (!o) throw new Error('jawaban server tidak terbaca');
+        return o;
+      });
+    }
+
+    function dokApiKirim(body, timeout) {
+      var batas = timeout || 90000;
+      if (dokPakaiForm) {
+        return dokBatas(dokPostForm(body), batas).then(function (r) {
+          dokTransport = 'form';
+          return r;
+        });
+      }
+      return dokPostJson(body, batas).catch(function () {
+        return dokBatas(dokPostForm(body), batas).then(function (r) {
+          dokPakaiForm = true;      // seterusnya pakai transport yang berhasil
+          dokTransport = 'form';
+          return r;
+        });
+      }).then(function (r) {
+        if (!dokPakaiForm) dokTransport = 'json';
+        return r;
+      });
+    }
+
     function dokKirim() {
       if (dok.kirim) return;
       // Ada unggahan yang terputus: lanjutkan, jangan susun PDF lagi.
@@ -12972,15 +13041,15 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             DOK_MAKS_MB + ' MB. Kurangi halaman lalu kirim ulang.');
           return;
         }
-        dokProgres(10, 'Membaca ' + (blob.size / 1048576).toFixed(2) + ' MB...');
-        dokBlobKeBase64(blob, function (b64) {
-          dokUnggah = {
-            m: m, b64: b64, ukuran: blob.size,
-            total: Math.max(1, Math.ceil(b64.length / DOK_BAGIAN_KARAKTER)),
-            ses: '', daftar: [], pi: 0, selesai: 0, sesiBaru: 0, selesaiCoba: 0
-          };
-          dokMulaiUnggah();
-        }, dokGagalKirim);
+        var total = Math.max(1, Math.ceil(blob.size / DOK_BAGIAN_BYTE));
+        // Blob disimpan apa adanya; base64 dibuat per bagian saat dikirim,
+        // supaya HP tidak perlu menahan seluruh file dalam bentuk teks.
+        dokUnggah = {
+          m: m, blob: blob, ukuran: blob.size, total: total,
+          ses: '', daftar: [], pi: 0, selesai: 0, sesiBaru: 0, selesaiCoba: 0
+        };
+        dokProgres(10, 'PDF ' + (blob.size / 1048576).toFixed(2) + ' MB siap, ' + total + ' bagian...');
+        dokMulaiUnggah();
       }, dokGagalKirim);
     }
 
@@ -13008,7 +13077,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       var u = dokUnggah;
       if (!u) return;
       dokProgres(14, 'Memulai unggahan (' + u.total + ' bagian)...');
-      dokPostJson({ action: 'webDokUploadMulai', pin: S.pin, meta: u.m, total: u.total }, 90000)
+      dokApiKirim({ action: 'webDokUploadMulai', pin: S.pin, meta: u.m, total: u.total }, 90000)
         .then(function (r) {
           if (r.kode === 'PIN') { dokBatalUnggah(); dokSetKirim(false); pinDitolak(); return; }
           if (r.status !== 'SUKSES' || !r.ses) {
@@ -13021,8 +13090,22 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           dokKirimBagian();
         })
         .catch(function () {
-          dokGagalKirim('Gagal memulai unggahan (sinyal terputus). Dokumen belum terkirim — tekan Coba lagi.');
+          dokGagalKirim('Server tidak bisa dihubungi sama sekali dari HP ini (bukan soal ukuran file). ' +
+            'Buka langkah 1 lalu tekan "Cek koneksi server" untuk tahu penyebabnya.');
         });
+    }
+
+    // Membaca satu bagian PDF langsung dari Blob (bukan dari teks raksasa),
+    // supaya memori HP tidak penuh saat dokumen besar.
+    function dokBacaBagian(i, cb, ercb) {
+      var u = dokUnggah;
+      var a = i * DOK_BAGIAN_BYTE;
+      var b = Math.min(u.ukuran, a + DOK_BAGIAN_BYTE);
+      try {
+        dokBlobKeBase64(u.blob.slice(a, b), cb, ercb);
+      } catch (e) {
+        ercb('Gagal membaca bagian file dari HP.');
+      }
     }
 
     function dokKirimBagian() {
@@ -13030,15 +13113,24 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       if (!u) return;
       if (u.pi >= u.daftar.length) { dokSelesaikanUnggah(); return; }
       var i = u.daftar[u.pi];
-      var potong = u.b64.slice(i * DOK_BAGIAN_KARAKTER, (i + 1) * DOK_BAGIAN_KARAKTER);
+      var potong = '';
       var coba = 0;
+
+      dokProgres(14 + 76 * (u.selesai / u.total),
+        'Menyiapkan bagian ' + (i + 1) + ' dari ' + u.total + '...');
+      dokBacaBagian(i, function (s) {
+        potong = s;
+        kirimSatu();
+      }, function (pesan) {
+        dokGagalKirim(pesan + ' Tekan Coba lagi.');
+      });
 
       function kirimSatu() {
         coba++;
         dokProgres(14 + 76 * (u.selesai / u.total),
           'Mengunggah bagian ' + (i + 1) + ' dari ' + u.total +
           (coba > 1 ? ' (ulang ke-' + (coba - 1) + ')' : '') + '...');
-        dokPostJson({ action: 'webDokUploadBagian', pin: S.pin, ses: u.ses, i: i, data: potong }, 150000)
+        dokApiKirim({ action: 'webDokUploadBagian', pin: S.pin, ses: u.ses, i: i, data: potong }, 60000)
           .then(function (r) {
             if (r.kode === 'PIN') { dokBatalUnggah(); dokSetKirim(false); pinDitolak(); return; }
             if (r.kode === 'SESI') { dokSesiBaru(); return; }
@@ -13053,14 +13145,13 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
               '. Bagian yang sudah masuk tetap tersimpan — tekan Coba lagi untuk melanjutkan.');
           });
       }
-      kirimSatu();
     }
 
     function dokSelesaikanUnggah() {
       var u = dokUnggah;
       if (!u) return;
       dokProgres(92, 'Menyimpan PDF ke Google Drive dan mencatat ke Spreadsheet...');
-      dokPostJson({ action: 'webDokUploadSelesai', pin: S.pin, ses: u.ses }, 240000)
+      dokApiKirim({ action: 'webDokUploadSelesai', pin: S.pin, ses: u.ses }, 240000)
         .then(function (r) {
           if (r.kode === 'PIN') { dokBatalUnggah(); dokSetKirim(false); pinDitolak(); return; }
           if (r.kode === 'SESI') { dokSesiBaru(); return; }
@@ -13105,10 +13196,129 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       dok.kirim = false;
       if (u && u.ses) {
         try {
-          dokPostJson({ action: 'webDokUploadBatal', pin: S.pin, ses: u.ses }, 20000)
+          dokApiKirim({ action: 'webDokUploadBatal', pin: S.pin, ses: u.ses }, 20000)
             .catch(function () {});
         } catch (e) {}
       }
+    }
+
+    // ---------- "Cek koneksi server": tahu penyebab tanpa menebak ----------
+    // Semua yang dikerjakan di sini nyata (memanggil backend sungguhan):
+    //   1. server terjangkau? lewat transport apa?
+    //   2. PIN benar?
+    //   3. backend sudah versi bertahap (v1.2)?
+    //   4. uji kirim PDF mini lewat seluruh alur bertahap — memakai sesi mode
+    //      "uji" yang TIDAK membuat file di Drive maupun baris di Spreadsheet.
+    function dokTampilDiag(baris) {
+      el('dokDiagHasil').innerHTML = baris.map(function (b) { return dokEsc(b); }).join('<br>');
+    }
+
+    function dokDiagnostik() {
+      if (dokDiagJalan) return;
+      dokDiagJalan = true;
+      var tombol = el('dokBtnDiag');
+      tombol.disabled = true;
+      tombol.innerHTML = '<span class="spin"></span> Memeriksa...';
+      var baris = ['Aplikasi: v' + DOK_VERSI + ' \u00b7 ' + DOK_BAGIAN_BYTE + ' byte/bagian'];
+      var t0 = Date.now();
+      dokTampilDiag(baris);
+      var selesai = function () {
+        dokDiagJalan = false;
+        tombol.disabled = false;
+        tombol.innerHTML = 'Cek koneksi server';
+      };
+
+      dokApiKirim({ action: 'webDokCek', pin: S.pin }, 30000).then(function (r) {
+        baris.push('1. Server terjangkau: YA (' + (Date.now() - t0) + ' ms, transport ' +
+          (dokTransport === 'form' ? 'form-urlencoded (sama seperti absensi)' : 'JSON') + ')');
+        dokTampilDiag(baris);
+        if (r.kode === 'PIN') {
+          baris.push('2. PIN: DITOLAK server. Periksa PIN yang Anda ketik.');
+          dokTampilDiag(baris); return null;
+        }
+        if (r.status !== 'SUKSES') {
+          baris.push('2. Jawaban server: ' + (r.pesan || '-'));
+          dokTampilDiag(baris); return null;
+        }
+        baris.push('2. PIN: benar');
+        baris.push('3. Versi backend: ' + (r.versi || 'LAMA (belum ada info versi \u2014 perlu deploy ulang)'));
+        if (r.bagianKarakter) baris.push('   Batas bagian server: ' + r.bagianKarakter + ' karakter');
+        dokTampilDiag(baris);
+        // Sengaja tanpa meta: backend v1.2 menjawab "Metadata dokumen tidak
+        // ditemukan." (sesi tidak dibuat); backend lama menjawab "Aksi tidak
+        // dikenal: webDokUploadMulai".
+        return dokApiKirim({ action: 'webDokUploadMulai', pin: S.pin }, 30000);
+      }).then(function (r) {
+        if (!r) { selesai(); return null; }
+        if (r.kode === 'PIN') { baris.push('4. Unggah bertahap: PIN ditolak.'); dokTampilDiag(baris); return null; }
+        if (/tidak ditemukan/i.test(r.pesan || '')) {
+          baris.push('4. Unggah bertahap: TERSEDIA di server');
+          dokTampilDiag(baris);
+          return dokUjiKirim();
+        }
+        if (/tidak dikenal/i.test(r.pesan || '')) {
+          baris.push('4. Unggah bertahap: TIDAK ADA \u2014 backend masih versi LAMA.');
+          baris.push('   Tempel ArsipDok.gs terbaru, lalu Deploy \u2192 Manage deployments \u2192 \u270e \u2192 New version \u2192 Deploy.');
+          dokTampilDiag(baris); return null;
+        }
+        baris.push('4. Jawaban tak terduga: ' + (r.pesan || '-'));
+        dokTampilDiag(baris); return null;
+      }).then(function (r) {
+        if (r) {
+          baris.push('5. Uji kirim PDF mini lewat unggah bertahap: BERHASIL (' +
+            (Date.now() - t0) + ' ms total, ' + r.ukuran + ' byte, transport ' +
+            (dokTransport === 'form' ? 'form-urlencoded' : 'JSON') + ')');
+          baris.push('Kesimpulan: server, PIN, dan koneksi dari HP ini SEMUANYA SEHAT.');
+          dokTampilDiag(baris);
+        }
+        selesai();
+      }).catch(function (e) {
+        baris.push('GAGAL: ' + (e && e.message ? e.message : e));
+        baris.push('Artinya browser di HP ini tidak berhasil mengirim ke server sama sekali.');
+        baris.push('Coba: buka lewat https, matikan VPN/adblock, atau ganti jaringan (wifi \u2194 seluler).');
+        dokTampilDiag(baris);
+        selesai();
+      });
+    }
+
+    function dokUjiKirim() {
+      var teks = '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n' +
+        '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n' +
+        '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]>>endobj\n' +
+        'trailer<</Root 1 0 R>>\n%%EOF\n';
+      var blob = new Blob([teks], { type: 'application/pdf' });
+      var meta = {
+        jenis: 'Scan Berkas', nomor: 'UJI-KONEKSI', perihal: 'Uji koneksi server',
+        tujuan: 'Pemeriksaan aplikasi', tanggal: tglLokal(new Date()), proyek: '', keterangan: ''
+      };
+      var ses = '';
+      return dokApiKirim({ action: 'webDokUploadMulai', pin: S.pin, meta: meta, total: 1, uji: true }, 60000)
+        .then(function (r) {
+          if (r.status !== 'SUKSES' || !r.ses) throw new Error(r.pesan || 'server menolak sesi uji');
+          ses = r.ses;
+          return new Promise(function (res, rej) {
+            dokBlobKeBase64(blob, res, function (m) { rej(new Error(m || 'gagal membaca PDF uji')); });
+          });
+        })
+        .then(function (b64) {
+          return dokApiKirim({ action: 'webDokUploadBagian', pin: S.pin, ses: ses, i: 0, data: b64 }, 60000);
+        })
+        .then(function (r) {
+          if (r.status !== 'SUKSES') throw new Error(r.pesan || 'bagian uji ditolak');
+          return dokApiKirim({ action: 'webDokUploadSelesai', pin: S.pin, ses: ses }, 60000);
+        })
+        .then(function (r) {
+          if (r.status !== 'SUKSES') throw new Error(r.pesan || 'penyelesaian uji ditolak');
+          return r;
+        })
+        .catch(function (e) {
+          if (ses) {
+            try {
+              dokApiKirim({ action: 'webDokUploadBatal', pin: S.pin, ses: ses }, 15000).catch(function () {});
+            } catch (e2) {}
+          }
+          throw e;
+        });
     }
 
     function dokBerhasil(r) {
@@ -13313,6 +13523,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       el('menuScan').addEventListener('click', function () { bukaMenu('dok'); });
       el('dokTabScan').addEventListener('click', function () { dokPilihTab('scan'); });
       el('dokTabRiwayat').addEventListener('click', function () { dokPilihTab('riwayat'); });
+      el('dokBtnDiag').addEventListener('click', dokDiagnostik);
 
       el('dokJenisSel').addEventListener('change', function () { dokSetJenis(this.value); });
       el('dokKertasA4').addEventListener('click', function () { dokSetKertas('A4'); });
