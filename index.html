@@ -10252,6 +10252,16 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     .cvwrap { position: relative; background: #000; border-radius: 12px; overflow: hidden; line-height: 0; }
     .cvwrap canvas { width: 100%; height: auto; display: block; touch-action: none; }
     .cvwrap canvas.memuat { opacity: .45; }
+
+    /* Bingkai pratinjau kamera dokumen WAJIB punya ukuran sendiri: aturan global
+       "video { position:absolute; height:100% }" di atas ditujukan untuk #videoWrap
+       (kamera QR) sehingga tanpa bingkai bertinggi, #dokVideo menjadi 0 px dan
+       pratinjau kamera tidak terlihat. */
+    .dokcam { position: relative; background: #000; border-radius: 12px; overflow: hidden;
+      aspect-ratio: 4 / 3; max-height: 58vh; }
+    .dokcam video { object-fit: contain; }
+    .dokcam .siap { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+      text-align: center; color: var(--soft); font-size: 13px; line-height: 1.5; padding: 0 12px; }
     #dokEdCanvas { cursor: crosshair; }
 
     /* halaman dokumen */
@@ -10513,7 +10523,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           <div class="card">
             <button id="dokBtnKamera">Buka kamera</button>
             <div id="dokKameraWrap" class="hidden" style="margin-top:12px">
-              <div class="cvwrap"><video id="dokVideo" playsinline muted style="width:100%;display:block"></video></div>
+              <div class="dokcam" id="dokCamWrap">
+                <video id="dokVideo" playsinline webkit-playsinline autoplay muted></video>
+                <div id="dokCamSiap" class="siap">Menyiapkan kamera&hellip;</div>
+              </div>
               <div class="row2">
                 <button id="dokBtnJepret">Ambil foto</button>
                 <button id="dokBtnTutupKamera" class="ghost">Tutup</button>
@@ -12257,26 +12270,72 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     function dokBukaKamera() {
       if (dokKameraJalan) return;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        toast('err', 'Kamera tidak tersedia', 'Gunakan tombol Upload file.', 4000);
+        toast('err', 'Kamera tidak tersedia',
+          'Halaman harus dibuka lewat alamat https. Pakai tombol Upload file bila tetap begini.', 7000);
         return;
       }
       siapkanBunyi();
-      navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } },
-        audio: false
-      }).then(function (s) {
-        dokStream = s;
-        dokKameraJalan = true;
-        var v = el('dokVideo');
-        v.srcObject = s;
-        v.setAttribute('playsinline', 'true');
-        v.play();
-        el('dokKameraWrap').classList.remove('hidden');
-        el('dokBtnKamera').classList.add('hidden');
-      }).catch(function (err) {
-        toast('err', 'Kamera tidak bisa dibuka',
-          'Izinkan akses kamera untuk situs ini, atau pakai Upload file. (' + (err.name || err) + ')', 6000);
-      });
+      var v = el('dokVideo');
+      // Bingkai ditampilkan LEBIH DULU: iOS Safari menolak play() pada elemen
+      // yang masih display:none, hasilnya pratinjau hitam/kosong.
+      dokKameraJalan = true;
+      el('dokKameraWrap').classList.remove('hidden');
+      el('dokBtnKamera').classList.add('hidden');
+      el('dokCamSiap').classList.remove('hidden');
+
+      function mulai(constraint) {
+        return navigator.mediaDevices.getUserMedia(constraint).then(function (s) {
+          if (!dokKameraJalan) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+          dokStream = s;
+          v.setAttribute('playsinline', 'true');
+          v.setAttribute('webkit-playsinline', 'true');
+          v.setAttribute('autoplay', 'true');
+          v.muted = true;
+          v.srcObject = s;
+          dokPasangVideo(v);
+          var p = v.play();
+          if (p && p.catch) p.catch(function () {}); // diulang saat metadata siap
+        });
+      }
+
+      mulai({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false })
+        .catch(function () {
+          // Sebagian HP menolak kombinasi resolusi ideal -> coba tanpa syarat ukuran.
+          return mulai({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        })
+        .catch(function (err) {
+          var nama = (err && err.name) || 'Error';
+          var pesan = 'Pakai tombol Upload file.';
+          if (nama === 'NotAllowedError' || nama === 'SecurityError') {
+            pesan = 'Izin kamera ditolak. Ketuk ikon kamera di bilah alamat, pilih Izinkan, lalu coba lagi.';
+          } else if (nama === 'NotFoundError' || nama === 'OverconstrainedError') {
+            pesan = 'Kamera tidak ditemukan di perangkat ini.';
+          } else if (nama === 'NotReadableError' || nama === 'AbortError') {
+            pesan = 'Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.';
+          }
+          dokTutupKamera();
+          toast('err', 'Kamera tidak bisa dibuka', pesan + ' (' + nama + ')', 7000);
+        });
+    }
+
+    // Menunggu metadata: atur bentuk bingkai sesuai rasio kamera, lalu pastikan
+    // video benar-benar berjalan (sebagian browser menahan play() sampai itu).
+    function dokPasangVideo(v) {
+      var sudah = false;
+      function siap() {
+        if (!v.videoWidth) return;
+        el('dokCamWrap').style.aspectRatio = v.videoWidth + ' / ' + v.videoHeight;
+        if (sudah) return;
+        sudah = true;
+        el('dokCamSiap').classList.add('hidden');
+        if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      }
+      v.addEventListener('loadedmetadata', siap);
+      v.addEventListener('canplay', siap);
+      v.addEventListener('playing', siap);
+      v.addEventListener('resize', siap);
+      setTimeout(siap, 1200);
+      setTimeout(siap, 3000);
     }
 
     function dokTutupKamera() {
@@ -12285,6 +12344,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         dokStream = null;
       }
       dokKameraJalan = false;
+      var v = el('dokVideo');
+      try { v.pause(); } catch (e) {}
+      try { v.srcObject = null; } catch (e2) {}
+      el('dokCamSiap').classList.remove('hidden');
       el('dokKameraWrap').classList.add('hidden');
       el('dokBtnKamera').classList.remove('hidden');
     }
