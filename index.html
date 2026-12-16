@@ -12891,28 +12891,66 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       el('dokUploadErr').classList.add('hidden');
       el('dokHasil').classList.add('hidden');
       el('dokProg').classList.add('hidden');
+      if (!dok.kirim) dokSetKirim(false, dokUnggah ? 'Coba lagi' : '');
       dokLangkah(4);
     }
 
     // ---------- Kirim ke Drive + Spreadsheet ----------
-    function dokSetKirim(on) {
+    // PDF dikirim BERTAHAP (per ±1,2 juta karakter base64), bukan satu request
+    // raksasa. Satu POST berisi seluruh PDF sering diputus browser HP walau
+    // sinyalnya bagus dan upload lain lancar; bagian kecil jauh lebih tahan
+    // gangguan dan bisa dilanjutkan tanpa mengulang dari awal.
+    // Nilai ini HARUS sama dengan ARSIP_MAKS_KARAKTER_BAGIAN di ArsipDok.gs.
+    var DOK_BAGIAN_KARAKTER = 1200000;
+    var DOK_COBA_BAGIAN = 4;
+    var dokUnggah = null;
+
+    function dokSetKirim(on, label) {
       var b = el('dokBtnKirim');
       b.disabled = on;
-      b.innerHTML = on ? '<span class="spin"></span> Mengirim...' : 'Konfirmasi &amp; kirim';
+      b.innerHTML = on ? '<span class="spin"></span> Mengirim...' : (label || 'Konfirmasi &amp; kirim');
       el('dokBtnKembali3').disabled = on;
     }
 
     function dokGagalKirim(pesan) {
       dok.kirim = false;
-      dokSetKirim(false);
+      dokSetKirim(false, dokUnggah ? 'Coba lagi' : '');
       el('dokProg').classList.add('hidden');
       el('dokUploadErr').innerText = pesan;
       el('dokUploadErr').classList.remove('hidden');
       toast('err', 'Gagal mengirim', pesan, 6000);
     }
 
+    function dokProgres(pct, teks) {
+      el('dokProgBar').style.width = Math.max(0, Math.min(100, Math.round(pct))) + '%';
+      if (teks) el('dokProgTeks').innerText = teks;
+    }
+
+    // POST JSON kecil. text/plain dipakai agar Apps Script tidak memicu
+    // preflight CORS yang tidak didukung endpoint /exec.
+    function dokPostJson(body, timeout) {
+      return new Promise(function (resolve, reject) {
+        var x = new XMLHttpRequest();
+        x.open('POST', API_URL, true);
+        x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
+        x.timeout = timeout || 90000;
+        x.onload = function () {
+          var r = null;
+          try { r = JSON.parse(x.responseText); } catch (e) {}
+          if (!r) { reject(new Error('HTTP ' + x.status)); return; }
+          resolve(r);
+        };
+        x.onerror = function () { reject(new Error('jaringan')); };
+        x.ontimeout = function () { reject(new Error('waktu habis')); };
+        x.onabort = function () { reject(new Error('dibatalkan')); };
+        try { x.send(JSON.stringify(body)); } catch (e) { reject(e); }
+      });
+    }
+
     function dokKirim() {
       if (dok.kirim) return;
+      // Ada unggahan yang terputus: lanjutkan, jangan susun PDF lagi.
+      if (dokUnggah) { dokLanjutKirim(); return; }
       var m = dokMeta();
       var err = dokValidasiMeta(m);
       if (err) { dokTampilErr(err); dokLangkah(3); return; }
@@ -12926,8 +12964,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       el('dokUploadErr').classList.add('hidden');
       el('dokHasil').classList.add('hidden');
       el('dokProg').classList.remove('hidden');
-      el('dokProgBar').style.width = '6%';
-      el('dokProgTeks').innerText = 'Menyusun PDF (' + dok.hal.length + ' halaman)...';
+      dokProgres(4, 'Menyusun PDF (' + dok.hal.length + ' halaman)...');
 
       dokSusunPdf(function (blob) {
         if (blob.size > DOK_MAKS_MB * 1024 * 1024) {
@@ -12935,51 +12972,142 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             DOK_MAKS_MB + ' MB. Kurangi halaman lalu kirim ulang.');
           return;
         }
-        el('dokProgBar').style.width = '16%';
-        el('dokProgTeks').innerText = 'Mengunggah ' + (blob.size / 1048576).toFixed(2) + ' MB...';
+        dokProgres(10, 'Membaca ' + (blob.size / 1048576).toFixed(2) + ' MB...');
         dokBlobKeBase64(blob, function (b64) {
-          dokPostUpload(m, b64, blob.size);
+          dokUnggah = {
+            m: m, b64: b64, ukuran: blob.size,
+            total: Math.max(1, Math.ceil(b64.length / DOK_BAGIAN_KARAKTER)),
+            ses: '', daftar: [], pi: 0, selesai: 0, sesiBaru: 0, selesaiCoba: 0
+          };
+          dokMulaiUnggah();
         }, dokGagalKirim);
       }, dokGagalKirim);
     }
 
-    function dokPostUpload(m, b64, ukuran) {
-      var xhr = new XMLHttpRequest();
-      xhr.open('POST', API_URL, true);
-      xhr.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
-      xhr.timeout = 240000;
-      xhr.upload.onprogress = function (e) {
-        if (!e.lengthComputable) return;
-        var pct = 16 + Math.round(e.loaded / e.total * 76);
-        el('dokProgBar').style.width = pct + '%';
-        el('dokProgTeks').innerText = 'Mengunggah ' + Math.round(e.loaded / e.total * 100) + '% dari ' +
-          (ukuran / 1048576).toFixed(2) + ' MB...';
-      };
-      xhr.onload = function () {
-        var r = null;
-        try { r = JSON.parse(xhr.responseText); } catch (e) {}
-        if (!r) {
-          dokGagalKirim('Server tidak memberi jawaban yang bisa dibaca (HTTP ' + xhr.status + ').');
-          return;
-        }
-        if (r.kode === 'PIN') { dokSetKirim(false); dok.kirim = false; pinDitolak(); return; }
-        if (r.status !== 'SUKSES') { dokGagalKirim(r.pesan || 'Server menolak dokumen.'); return; }
-        dokBerhasil(r);
-      };
-      xhr.onerror = function () { dokGagalKirim('Koneksi terputus saat mengunggah. Coba lagi.'); };
-      xhr.ontimeout = function () { dokGagalKirim('Waktu unggah habis. Coba lagi dengan sinyal yang lebih baik.'); };
-      el('dokProgBar').style.width = '18%';
-      try {
-        xhr.send(JSON.stringify({
-          action: 'webDokUpload',
-          pin: S.pin,
-          meta: m,
-          namaFile: dokNamaFile(m),
-          mime: 'application/pdf',
-          data: b64
-        }));
-      } catch (e) {
-        dokGagalKirim('Gagal mengirim data dari HP: ' + (e.message || e));
+    function dokLanjutKirim() {
+      dok.kirim = true;
+      dokSetKirim(true);
+      el('dokUploadErr').classList.add('hidden');
+      el('dokProg').classList.remove('hidden');
+      if (dokUnggah.ses) {
+        // Daftar bagian yang sudah berjalan DIPERTAHANKAN: jangan mulai dari 0
+        // lagi, supaya bagian yang sudah terkirim tidak dikirim ulang.
+        if (!dokUnggah.daftar.length) dokIsiDaftar();
+        dokKirimBagian();
+      } else dokMulaiUnggah();
+    }
+
+    function dokIsiDaftar() {
+      var u = dokUnggah;
+      u.daftar = [];
+      for (var i = 0; i < u.total; i++) u.daftar.push(i);
+      u.pi = 0;
+    }
+
+    function dokMulaiUnggah() {
+      var u = dokUnggah;
+      if (!u) return;
+      dokProgres(14, 'Memulai unggahan (' + u.total + ' bagian)...');
+      dokPostJson({ action: 'webDokUploadMulai', pin: S.pin, meta: u.m, total: u.total }, 90000)
+        .then(function (r) {
+          if (r.kode === 'PIN') { dokBatalUnggah(); dokSetKirim(false); pinDitolak(); return; }
+          if (r.status !== 'SUKSES' || !r.ses) {
+            dokGagalKirim(r.pesan || 'Server menolak dokumen.');
+            return;
+          }
+          u.ses = r.ses;
+          if (r.total) u.total = Number(r.total) || u.total;
+          dokIsiDaftar();
+          dokKirimBagian();
+        })
+        .catch(function () {
+          dokGagalKirim('Gagal memulai unggahan (sinyal terputus). Dokumen belum terkirim — tekan Coba lagi.');
+        });
+    }
+
+    function dokKirimBagian() {
+      var u = dokUnggah;
+      if (!u) return;
+      if (u.pi >= u.daftar.length) { dokSelesaikanUnggah(); return; }
+      var i = u.daftar[u.pi];
+      var potong = u.b64.slice(i * DOK_BAGIAN_KARAKTER, (i + 1) * DOK_BAGIAN_KARAKTER);
+      var coba = 0;
+
+      function kirimSatu() {
+        coba++;
+        dokProgres(14 + 76 * (u.selesai / u.total),
+          'Mengunggah bagian ' + (i + 1) + ' dari ' + u.total +
+          (coba > 1 ? ' (ulang ke-' + (coba - 1) + ')' : '') + '...');
+        dokPostJson({ action: 'webDokUploadBagian', pin: S.pin, ses: u.ses, i: i, data: potong }, 150000)
+          .then(function (r) {
+            if (r.kode === 'PIN') { dokBatalUnggah(); dokSetKirim(false); pinDitolak(); return; }
+            if (r.kode === 'SESI') { dokSesiBaru(); return; }
+            if (r.status !== 'SUKSES') { dokGagalKirim(r.pesan || 'Server menolak bagian file.'); return; }
+            u.pi++;
+            if (u.selesai < u.total) u.selesai++;
+            dokKirimBagian();
+          })
+          .catch(function () {
+            if (coba < DOK_COBA_BAGIAN) { setTimeout(kirimSatu, 600 * coba); return; }
+            dokGagalKirim('Unggahan terputus pada bagian ' + (i + 1) + ' dari ' + u.total +
+              '. Bagian yang sudah masuk tetap tersimpan — tekan Coba lagi untuk melanjutkan.');
+          });
+      }
+      kirimSatu();
+    }
+
+    function dokSelesaikanUnggah() {
+      var u = dokUnggah;
+      if (!u) return;
+      dokProgres(92, 'Menyimpan PDF ke Google Drive dan mencatat ke Spreadsheet...');
+      dokPostJson({ action: 'webDokUploadSelesai', pin: S.pin, ses: u.ses }, 240000)
+        .then(function (r) {
+          if (r.kode === 'PIN') { dokBatalUnggah(); dokSetKirim(false); pinDitolak(); return; }
+          if (r.kode === 'SESI') { dokSesiBaru(); return; }
+          if (r.kode === 'BAGIAN' && r.hilang && r.hilang.length && u.selesaiCoba < 1) {
+            // Server melaporkan bagian yang belum sampai: kirim ulang, lalu simpan lagi.
+            u.selesaiCoba++;
+            u.daftar = r.hilang.slice().sort(function (a, b) { return a - b; });
+            u.pi = 0;
+            dokKirimBagian();
+            return;
+          }
+          if (r.status !== 'SUKSES') { dokGagalKirim(r.pesan || 'Server menolak dokumen.'); return; }
+          dokUnggah = null;
+          dokBerhasil(r);
+        })
+        .catch(function () {
+          dokGagalKirim('Gagal menyelesaikan penyimpanan (sinyal terputus). Semua bagian sudah di server — tekan Coba lagi.');
+        });
+    }
+
+    // Sesi hilang/kedaluwarsa di server: buat sesi baru sekali, lalu ulangi.
+    function dokSesiBaru() {
+      var u = dokUnggah;
+      if (!u) return;
+      if (u.sesiBaru >= 1) {
+        dokBatalUnggah();
+        dokGagalKirim('Sesi unggah di server sudah kedaluwarsa. Muat ulang halaman, lalu kirim ulang dokumen.');
+        return;
+      }
+      u.sesiBaru++;
+      u.ses = '';
+      u.daftar = [];
+      u.pi = 0;
+      u.selesai = 0;
+      dokMulaiUnggah();
+    }
+
+    // Buang sesi di server (file bagian sementara) + lupakan data di HP.
+    function dokBatalUnggah() {
+      var u = dokUnggah;
+      dokUnggah = null;
+      dok.kirim = false;
+      if (u && u.ses) {
+        try {
+          dokPostJson({ action: 'webDokUploadBatal', pin: S.pin, ses: u.ses }, 20000)
+            .catch(function () {});
+        } catch (e) {}
       }
     }
 
@@ -12999,6 +13127,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
 
     function dokReset() {
+      dokBatalUnggah();
+      dokSetKirim(false);
       dok.hal.forEach(function (h) { try { URL.revokeObjectURL(h.url); } catch (e) {} });
       dok.hal = [];
       dok.seq = 0;
