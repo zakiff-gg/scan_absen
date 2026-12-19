@@ -10242,7 +10242,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     .dokitem .tag { font-size: 12px; color: var(--ok); white-space: nowrap; }
 
     /* editor tepi dokumen */
-    #dokEditor { position: fixed; inset: 0; z-index: 1000; display: none; background: rgba(5,3,15,.92);
+    #dokEditor { position: fixed; inset: 0; z-index: 1005; display: none; background: rgba(5,3,15,.92);
       align-items: center; justify-content: center; padding: 10px; }
     #dokEditor.show { display: flex; }
     #dokEditor .sheet { width: min(100%, 560px); max-height: 96vh; overflow-y: auto; background: var(--card);
@@ -10253,19 +10253,63 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     .cvwrap canvas { width: 100%; height: auto; display: block; touch-action: none; }
     .cvwrap canvas.memuat { opacity: .45; }
 
-    /* Bingkai pratinjau kamera dokumen WAJIB punya ukuran sendiri: aturan global
-       "video { position:absolute; height:100% }" di atas ditujukan untuk #videoWrap
-       (kamera QR) sehingga tanpa bingkai bertinggi, #dokVideo menjadi 0 px dan
-       pratinjau kamera tidak terlihat. */
-    .dokcam { position: relative; background: #000; border-radius: 12px; overflow: hidden;
-      aspect-ratio: 4 / 3; max-height: 58vh; }
-    .dokcam video { object-fit: contain; }
+    /* Kamera scan dokumen: bingkai punya ukuran & rasio sendiri (bukan 0 px). */
+    .dokcam { position: relative; background: #000; border-radius: 16px; overflow: hidden;
+      aspect-ratio: 4 / 3; width: 100%; max-height: none; }
+    .dokcam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+    #dokCamOverlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
     .dokcam .siap { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
-      text-align: center; color: var(--soft); font-size: 13px; line-height: 1.5; padding: 0 12px; }
+      text-align: center; color: var(--soft); font-size: 13px; line-height: 1.5; padding: 0 12px; z-index: 3; }
+    .dokcam-top { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 8px;
+      padding: 10px; z-index: 4; pointer-events: none; }
+    .dokcam-top > * { pointer-events: auto; }
+    .dokcam .camchip { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      background: rgba(5,3,15,.72); color: #fff; }
+    .dokcam .camthumb { margin: 0; width: 42px; height: 42px; padding: 0; border-radius: 9px; overflow: hidden;
+      border: 2px solid #fff; background: #000; flex: 0 0 auto; }
+    .dokcam .camthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .dokcam .camauto { width: auto; margin: 0; flex: 0 0 auto; border: 1px solid rgba(255,255,255,.3); cursor: pointer; }
+    .dokcam .camauto.on { background: var(--ok); color: #06241a; border-color: transparent; }
+    .dokcam .camx { margin: 0 0 0 auto; width: 36px; height: 36px; padding: 0; border-radius: 999px;
+      background: rgba(5,3,15,.72); border: 1px solid rgba(255,255,255,.25); color: #fff; font-size: 16px; line-height: 1; }
+    .camflash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 5;
+      transition: opacity .25s ease; }
+    .camflash.on { opacity: .85; transition: none; }
+    .dokcam-ctl { display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      padding: 12px 10px 2px; }
+    .dokcam-ctl .cammini { margin: 0; width: 64px; padding: 6px 4px; background: transparent; border: 1px solid var(--line);
+      border-radius: 12px; color: var(--soft); display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 17px; line-height: 1.1; }
+    .dokcam-ctl .cammini small { font-size: 10px; color: var(--soft); }
+    .dokcam-ctl .shutter { margin: 0; width: 74px; height: 74px; padding: 0; border-radius: 999px; flex: 0 0 auto;
+      background: #fff; border: 4px solid rgba(255,255,255,.35); box-shadow: 0 0 0 3px var(--accent), 0 6px 18px rgba(0,0,0,.35);
+      display: flex; align-items: center; justify-content: center; }
+    .dokcam-ctl .shutter span { display: block; width: 52px; height: 52px; border-radius: 999px; background: var(--accent);
+      border: 2px solid #fff; transition: transform .08s ease; }
+    .dokcam-ctl .shutter:active span { transform: scale(.9); }
+    .dokcam-ctl .shutter.sibuk { opacity: .55; }
     #dokEdCanvas { cursor: crosshair; }
 
+    .dokintro .dokbtn-scan { width: 100%; padding: 16px 14px; font-size: 17px; font-weight: 700; border-radius: 14px; }
+    .dokintro .dokbtn-upload { width: 100%; margin-top: 8px; }
+    .dokintro .hint { margin-top: 8px; }
+    .dokset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .dokset-grid .seg button { padding: 10px 6px; font-size: 13px; }
+    .dokhal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .dokhal-head small { display: block; }
+    .dokhal-head .mini { margin: 0; width: auto; padding: 7px 12px; flex: 0 0 auto; }
+    #dokUrutHint { margin-top: 6px; }
+    .dokbtn-next { width: 100%; margin-top: 12px; }
+    .dokbantuan summary { cursor: pointer; font-size: 13px; color: var(--soft); font-weight: 600; }
+    .dokbantuan[open] summary { margin-bottom: 10px; }
+    .dokbantuan button { margin-top: 0; }
+    .dokcamcard.kam { padding: 8px; }
+    #dokStepJenis.kam .dok-pengaturan, #dokStepJenis.kam .dok-hal-card, #dokStepJenis.kam .dokintro,
+    #dokStepJenis.kam .dokbantuan { display: none; }
+    @media (max-width: 360px) { .dokset-grid { grid-template-columns: 1fr; } }
+
     /* halaman dokumen */
-    .dokgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin-top: 12px; }
+    .dokgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 10px; }
     .dokhal { position: relative; background: #19133a; border: 1.5px solid var(--line); border-radius: 12px;
       overflow: hidden; }
     .dokhal.drag { opacity: .45; border-color: var(--accent); }
@@ -10276,9 +10320,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     .dokhal .drag-h { position: absolute; right: 6px; top: 4px; padding: 0 7px 3px; font-size: 15px; line-height: 1;
       border-radius: 8px; background: rgba(0,0,0,.72); color: var(--soft); cursor: grab; touch-action: none; user-select: none; }
     .dokhal .acts { display: flex; gap: 2px; padding: 4px; justify-content: space-between; }
-    .dokhal .acts button { margin: 0; width: auto; flex: 1 1 0; min-width: 0; padding: 6px 0; font-size: 11px;
+    .dokhal .acts button { margin: 0; width: auto; flex: 1 1 0; min-width: 0; padding: 5px 0; font-size: 11px;
       font-weight: 700; background: transparent; border: 1px solid var(--line); color: var(--soft); border-radius: 7px; }
     .dokhal .acts button:active { background: var(--line); }
+    .dokhal .acts button.hapus { color: #ffb3b3; border-color: rgba(255,107,107,.35); }
 
     /* form metadata */
     #dokMetaForm label { margin-top: 14px; }
@@ -10309,11 +10354,26 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     #dokPreview .top { display: flex; justify-content: space-between; align-items: center; gap: 10px;
       padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 10px; color: var(--ink); }
     #dokPreview .top button { width: auto; margin: 0; padding: 8px 14px; font-size: 13px; }
-    #dokPreview .stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 10px;
-      overflow: hidden; }
-    #dokPreview img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+    #dokPreview .stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 10px;
+      overflow: hidden; min-height: 0; touch-action: pan-y; }
+    #dokPreview img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; transition: opacity .15s ease; }
+    .dokprev-sibuk { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: rgba(5,3,15,.55); color: #fff; font-size: 13px; z-index: 2; }
+    .dokprev-sibuk.hidden { display: none; }
+    #dokPrevFilter { grid-template-columns: repeat(4, 1fr); }
+    #dokPrevFilter button { padding: 9px 3px; font-size: 11.5px; min-width: 0; }
+    #dokFilterSeg button { padding: 10px 4px; font-size: 12.5px; }
+    #dokFilterSeg { gap: 6px; }
+    #dokBtnFilterSemua { width: 100%; margin-top: 8px; }
+    #dokPreview .dokprev-bar { padding: 10px 14px 0; display: flex; flex-direction: column; gap: 8px; }
+    .dokprev-seg button { padding: 9px 6px; font-size: 12px; }
+    .dokprev-acts { display: flex; gap: 8px; }
+    .dokprev-acts button { flex: 1; width: auto; margin: 0; padding: 9px 6px; font-size: 12px; }
+    .dokprev-acts button.bahaya { color: #ffb3b3; border-color: rgba(255,107,107,.5); }
+    #dokPrevFilter[data-sibuk="1"] { opacity: .6; pointer-events: none; }
     #dokPreview .nav { display: flex; gap: 10px; padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 16px); }
     #dokPreview .nav button { margin: 0; }
+    #dokPreview .nav button:disabled { opacity: .4; }
 
     /* riwayat */
     #dokFilter { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
@@ -10342,7 +10402,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       .riw-table { display: table; }
       .riw-cards { display: none; }
       #dokFilter { grid-template-columns: repeat(4, 1fr); }
-      .dokgrid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+      .dokgrid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
       .dokhal .thumb { aspect-ratio: 4 / 5; }
     }
     @media (min-width: 1000px) {
@@ -10486,87 +10546,93 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       <!-- ================= TAB SCAN ================= -->
       <div id="dokScan">
         <div class="steps" id="dokSteps">
-          <div data-s="1" class="on">1. Dokumen</div>
-          <div data-s="2">2. Halaman</div>
-          <div data-s="3">3. Metadata</div>
-          <div data-s="4">4. Kirim</div>
+          <div data-s="1" class="on">1. Scan</div>
+          <div data-s="2">2. Metadata</div>
+          <div data-s="3">3. Kirim</div>
         </div>
 
         <div id="dokStepJenis">
-          <div class="card">
-            <label for="dokJenisSel">Jenis dokumen</label>
-            <select id="dokJenisSel">
-              <option>Scan Berkas</option>
-              <option>Surat Penawaran Harga</option>
-              <option>Laporan Harian</option>
-              <option>Laporan Mingguan</option>
-              <option>Invoice</option>
-            </select>
+          <div class="card dokcamcard" id="dokCamCard">
+            <div class="dokintro">
+              <button id="dokBtnKamera" class="dokbtn-scan">&#128247; Buka Kamera &amp; Scan</button>
+              <button id="dokBtnUpload" class="ghost dokbtn-upload">&#8682; Upload File (JPG / PNG / PDF)</button>
+              <input type="file" id="dokFileGambar" accept="image/jpeg,image/png,application/pdf" multiple class="hidden">
+              <div class="hint" id="dokBatasHint">Maks 20 MB per dokumen &middot; maks 60 halaman &middot; foto otomatis dipotong, diputihkan, dan dipertajam seperti hasil scanner.</div>
+              <div id="dokProsesInfo" class="hint"></div>
+            </div>
+
+            <div id="dokKameraWrap" class="hidden">
+              <div class="dokcam" id="dokCamWrap">
+                <video id="dokVideo" playsinline webkit-playsinline autoplay muted></video>
+                <canvas id="dokCamOverlay"></canvas>
+                <div id="dokCamSiap" class="siap">Menyiapkan kamera&hellip;</div>
+                <div class="dokcam-top">
+                  <button id="dokCamThumbBtn" class="camthumb hidden" title="Lihat halaman"><img id="dokCamThumb" alt="Halaman terakhir"></button>
+                  <span class="camchip" id="dokCamJumlah">0 halaman</span>
+                  <button id="dokCamAuto" class="camchip camauto on" title="Jepret otomatis saat kertas diam">Auto &#10003;</button>
+                  <button id="dokCamTutupX" class="camx" aria-label="Tutup kamera">&#10005;</button>
+                </div>
+                <div id="dokCamFlash" class="camflash"></div>
+              </div>
+              <div class="dokcam-ctl">
+                <button id="dokBtnUploadCam" class="cammini" title="Upload file"><span>&#8682;</span><small>Upload</small></button>
+                <button id="dokBtnJepret" class="shutter" title="Ambil foto"><span></span></button>
+                <button id="dokBtnTutupKamera" class="cammini" title="Selesai scan"><span>&#10003;</span><small>Selesai</small></button>
+              </div>
+              <div class="hint" id="dokCamHint">Arahkan kamera ke kertas. Tepi dideteksi otomatis; mode Auto menjepret sendiri saat kertas diam. Ketuk tombol putih untuk jepret manual.</div>
+            </div>
+          </div>
+
+          <div class="card dok-pengaturan">
+            <div class="dokset-grid">
+              <div>
+                <label for="dokJenisSel">Jenis dokumen</label>
+                <select id="dokJenisSel">
+                  <option>Scan Berkas</option>
+                  <option>Surat Penawaran Harga</option>
+                  <option>Laporan Harian</option>
+                  <option>Laporan Mingguan</option>
+                  <option>Invoice</option>
+                </select>
+              </div>
+              <div>
+                <label>Ukuran kertas</label>
+                <div class="seg" id="dokKertasSeg">
+                  <button id="dokKertasA4" class="on">A4</button>
+                  <button id="dokKertasF4">F4</button>
+                </div>
+              </div>
+            </div>
+            <label style="margin-top:12px">Filter hasil scan <span class="hint" style="font-weight:400">(untuk halaman baru)</span></label>
+            <div class="seg" id="dokFilterSeg">
+              <button id="dokFilterWarna" class="on">Berwarna</button>
+              <button id="dokFilterAbu">Grayscale</button>
+              <button id="dokFilterBw">Hitam putih</button>
+              <button id="dokFilterAsli">Asli</button>
+            </div>
+            <button id="dokBtnFilterSemua" class="ghost hidden" title="Terapkan filter terpilih ke semua halaman">Terapkan filter ke semua halaman</button>
             <div class="hint" id="dokJenisHint">Dokumen akan disimpan di folder kategori ini, di dalam subfolder tahun tanggal dokumen.</div>
           </div>
 
-          <div class="card">
-            <label>Ukuran kertas</label>
-            <div class="seg" id="dokKertasSeg">
-              <button id="dokKertasA4" class="on">A4</button>
-              <button id="dokKertasF4">F4</button>
-            </div>
-            <label style="margin-top:14px">Warna hasil scan</label>
-            <div class="seg" id="dokFilterSeg">
-              <button id="dokFilterWarna" class="on">Warna</button>
-              <button id="dokFilterAbu">Grayscale</button>
-              <button id="dokFilterBw">Hitam putih</button>
-            </div>
-            <div class="hint">Pengaturan ini dipakai untuk halaman berikutnya. Tiap halaman masih bisa diubah di langkah 2.</div>
-          </div>
-
-          <div class="card">
-            <button id="dokBtnKamera">Buka kamera</button>
-            <div id="dokKameraWrap" class="hidden" style="margin-top:12px">
-              <div class="dokcam" id="dokCamWrap">
-                <video id="dokVideo" playsinline webkit-playsinline autoplay muted></video>
-                <div id="dokCamSiap" class="siap">Menyiapkan kamera&hellip;</div>
-              </div>
-              <div class="row2">
-                <button id="dokBtnJepret">Ambil foto</button>
-                <button id="dokBtnTutupKamera" class="ghost">Tutup</button>
-              </div>
-              <div class="hint">Seluruh kertas harus masuk layar. Ketuk Ambil foto, atur tepinya, lalu ulangi untuk halaman berikutnya.</div>
-            </div>
-            <button id="dokBtnUpload" class="ghost">Upload file (JPG / PNG / PDF)</button>
-            <input type="file" id="dokFileGambar" accept="image/jpeg,image/png,application/pdf" multiple class="hidden">
-            <div class="hint" id="dokBatasHint">Maks 20 MB per dokumen &middot; maks 25 halaman &middot; PDF: seluruh halaman dipertahankan.</div>
-            <div id="dokProsesInfo" class="hint"></div>
-          </div>
-
-          <div class="card">
-            <div class="dokitem" style="margin-top:0">
-              <div style="flex:1">
+          <div class="card dok-hal-card" id="dokHalCard">
+            <div class="dokhal-head">
+              <div>
                 <b id="dokJumlahHal">Belum ada halaman</b>
-                <small id="dokJumlahSub">Tambahkan lewat kamera atau upload.</small>
+                <small id="dokJumlahSub" class="hint" style="margin-top:2px">Tambahkan lewat kamera atau upload.</small>
               </div>
+              <button id="dokBtnTambahHal" class="mini hidden" title="Scan halaman lagi">+ Halaman</button>
             </div>
-            <button id="dokBtnLanjutHal" class="hidden">Atur &amp; periksa halaman</button>
+            <div class="dokgrid" id="dokGrid"></div>
+            <div class="hint hidden" id="dokUrutHint">Seret pegangan &#10247; untuk mengubah urutan, atau pakai tombol panah. Ketuk gambar untuk pratinjau, filter, putar, dan atur tepi.</div>
+            <button id="dokBtnKeMeta" class="dokbtn-next hidden">Lanjut isi metadata &#8594;</button>
           </div>
 
-          <div class="card">
+          <details class="card dokbantuan">
+            <summary>Bantuan koneksi &amp; versi</summary>
             <button id="dokBtnDiag" class="ghost">Cek koneksi server</button>
             <div class="hint" id="dokDiagHasil" style="margin-top:10px;line-height:1.6"></div>
-            <div class="hint" id="dokVersi" style="margin-top:6px;opacity:.65">Aplikasi v1.2 &middot; unggah bertahap</div>
-          </div>
-        </div>
-
-        <div id="dokStepHalaman" class="hidden">
-          <div class="card">
-            <label>Halaman dokumen</label>
-            <div class="hint" id="dokUrutHint">Seret pegangan &#10247; untuk mengubah urutan, atau pakai tombol panah.</div>
-            <div class="dokgrid" id="dokGrid"></div>
-            <button id="dokBtnTambahHal" class="ghost">Tambah halaman</button>
-            <div class="row2">
-              <button id="dokBtnKembali1" class="ghost">Kembali</button>
-              <button id="dokBtnKeMeta">Lanjut isi metadata</button>
-            </div>
-          </div>
+            <div class="hint" id="dokVersi" style="margin-top:6px;opacity:.65">Aplikasi v1.4 &middot; scan HD, filter, auto-jepret, unggah bertahap</div>
+          </details>
         </div>
 
         <div id="dokStepMeta" class="hidden">
@@ -10596,15 +10662,18 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             </div>
           </div>
           <div class="row2">
-            <button id="dokBtnKembali2" class="ghost">Kembali</button>
-            <button id="dokBtnKeReview">Lihat pratinjau</button>
+            <button id="dokBtnKembali1" class="ghost">&#8592; Scan</button>
+            <button id="dokBtnKeReview">Lanjut ke kirim</button>
           </div>
         </div>
 
         <div id="dokStepReview" class="hidden">
           <div class="card">
-            <label>Pratinjau halaman</label>
-            <div class="hint">Ketuk halaman untuk melihat ukuran penuh dan memastikan tidak ada yang terpotong.</div>
+            <div class="dokhal-head">
+              <label style="margin:0">Pratinjau halaman</label>
+              <span class="hint" id="dokReviewJumlah" style="margin:0"></span>
+            </div>
+            <div class="hint">Ketuk halaman untuk melihat ukuran penuh &amp; mengatur filter.</div>
             <div class="dokgrid" id="dokReviewGrid"></div>
             <div class="ringkas" id="dokReviewMeta"></div>
             <div id="dokUploadErr" class="errbox hidden"></div>
@@ -10612,6 +10681,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
               <div class="bar"><i id="dokProgBar"></i></div>
               <small id="dokProgTeks">Menyiapkan...</small>
             </div>
+            <button id="dokBtnPreviewPdf" class="ghost">Lihat pratinjau PDF</button>
             <div class="row2">
               <button id="dokBtnKembali3" class="ghost">Kembali edit</button>
               <button id="dokBtnKirim">Konfirmasi &amp; kirim</button>
@@ -10711,7 +10781,24 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         <b id="dokPrevJudul">Halaman</b>
         <button id="dokPrevTutup" class="mini">Tutup</button>
       </div>
-      <div class="stage"><img id="dokPrevImg" alt="Pratinjau halaman"></div>
+      <div class="stage">
+        <img id="dokPrevImg" alt="Pratinjau halaman">
+        <div id="dokPrevSibuk" class="dokprev-sibuk hidden"><span class="spin"></span> <span id="dokPrevSibukTeks">Memproses filter...</span></div>
+      </div>
+      <div class="dokprev-bar">
+        <div class="seg dokprev-seg" id="dokPrevFilter">
+          <button data-f="warna" class="on">Berwarna</button>
+          <button data-f="abu">Grayscale</button>
+          <button data-f="bw">Hitam putih</button>
+          <button data-f="asli">Asli</button>
+        </div>
+        <button id="dokPrevSemua" class="ghost">Terapkan filter ini ke semua halaman</button>
+        <div class="dokprev-acts">
+          <button id="dokPrevPutar" class="ghost">&#8635; Putar</button>
+          <button id="dokPrevCrop" class="ghost">&#9998; Atur tepi</button>
+          <button id="dokPrevHapus" class="ghost bahaya">Hapus</button>
+        </div>
+      </div>
       <div class="nav">
         <button id="dokPrevSebelum" class="ghost">&#8592; Sebelumnya</button>
         <button id="dokPrevSesudah" class="ghost">Berikutnya &#8594;</button>
@@ -11797,14 +11884,18 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       A4: { w: 210, h: 297, nama: 'A4' },
       F4: { w: 215, h: 330, nama: 'F4' }
     };
-    var DOK_DPI = 150;
+    var DOK_DPI = 200;              // 200 dpi: tajam untuk teks, tetap ringan untuk puluhan halaman
     var DOK_MAKS_MB = 20;
-    var DOK_MAKS_HAL = 25;
-    var DOK_KUALITAS_JPEG = 0.86;
+    var DOK_MAKS_HAL = 60;          // puluhan halaman per dokumen
+    var DOK_KUALITAS_JPEG = 0.92;
+    var DOK_KUALITAS_SRC = 0.84;
+    var DOK_SISI_MAKS = 3000;       // resolusi kerja foto kamera/upload
+    var DOK_CAM_HINT = 'Arahkan kamera ke kertas. Tepi dideteksi otomatis; mode Auto menjepret sendiri saat kertas diam. Ketuk tombol putih untuk jepret manual.';
 
     var dok = {
       jenis: 'Scan Berkas', kertas: 'A4', filter: 'warna',
-      hal: [], langkah: 1, kirim: false, seq: 0
+      hal: [], langkah: 1, kirim: false, seq: 0,
+      sibukBerkas: false, sibukJepret: false, pratinjau: false
     };
     var dokStream = null, dokKameraJalan = false;
     var dokEdit = null, dokEditDrag = -1;
@@ -11813,10 +11904,39 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     var dokHasilTerakhir = null, dokPdfJs = null;
     var dokAksiIdx = 0;
     var dokDiagJalan = false;
+    var dokLiveTimer = null, dokPdfLokalUrl = null;
+    var dokSibukHalaman = false, dokSibukPratinjau = false, dokSibukPutar = false;
+    // Mode jepret otomatis (ala CamScanner): kertas harus diam beberapa detik.
+    var dokAuto = true, dokAutoFrame = 5;
+    var dokAutoStabil = 0, dokAutoQ = null, dokAutoQTerakhir = null;
+    var dokAutoKunci = false, dokAutoAcuan = null, dokAutoLewat = 0, dokAutoPeringatBatas = false;
+    var DOK_LABEL_FILTER = { asli: 'Asli', warna: 'Berwarna', abu: 'Grayscale', bw: 'Hitam putih' };
+    function dokLabelFilter(f) { return DOK_LABEL_FILTER[f] || DOK_LABEL_FILTER.warna; }
 
     function dokClamp(v) { return v < 0 ? 0 : (v > 255 ? 255 : v); }
     function dokPenuh() {
       return [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+    }
+    // Luas segiempat (0..1) untuk menilai apakah kertas cukup besar di bingkai.
+    function dokLuasQuad(q) {
+      if (!q || q.length !== 4) return 0;
+      var a = 0;
+      for (var i = 0; i < 4; i++) {
+        var p = q[i], n = q[(i + 1) % 4];
+        a += p.x * n.y - n.x * p.y;
+      }
+      return Math.abs(a) / 2;
+    }
+    // Jarak terbesar antar sudut dua deteksi (0..1) untuk stabilitas auto-jepret.
+    function dokJarakQuad(a, b) {
+      if (!a || !b) return 9;
+      var m = 0;
+      for (var i = 0; i < 4; i++) {
+        var dx = a[i].x - b[i].x, dy = a[i].y - b[i].y;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d > m) m = d;
+      }
+      return m;
     }
 
     // ---------- Deteksi batas kertas (Otsu + komponen terbesar + 4 titik ekstrem) ----------
@@ -12000,60 +12120,248 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
 
     // ---------- Peningkatan kualitas + filter warna / grayscale / hitam-putih ----------
+    // Tujuan: kertas mendekati putih bersih (bayangan & warna lampu dibuang) dan
+    // tulisan lebih tajam seperti hasil scanner, tanpa menghapus warna stempel/tinta.
+    function dokPersen(hist, total, fraksi) {
+      var target = total * fraksi, acc = 0;
+      for (var i = 0; i < 256; i++) { acc += hist[i]; if (acc >= target) return i; }
+      return 255;
+    }
+
+    // Blur Gaussian 5-tap (1-4-6-4-1) dipisah horizontal lalu vertikal.
+    function dokBlurArray(src, w, h) {
+      var n = w * h;
+      var tmp = new Uint8ClampedArray(n), out = new Uint8ClampedArray(n);
+      var x, y, row, w1 = w - 1, h1 = h - 1;
+      for (y = 0; y < h; y++) {
+        row = y * w;
+        for (x = 0; x < w; x++) {
+          var xm2 = x > 1 ? x - 2 : 0, xm1 = x > 0 ? x - 1 : 0;
+          var xp1 = x < w1 ? x + 1 : w1, xp2 = x < w1 - 1 ? x + 2 : w1;
+          tmp[row + x] = (src[row + xm2] + 4 * src[row + xm1] + 6 * src[row + x] +
+            4 * src[row + xp1] + src[row + xp2] + 8) >> 4;
+        }
+      }
+      for (y = 0; y < h; y++) {
+        var r1 = (y > 1 ? y - 2 : 0) * w, r2 = (y > 0 ? y - 1 : 0) * w, r3 = y * w;
+        var r4 = (y < h1 ? y + 1 : h1) * w, r5 = (y < h1 - 1 ? y + 2 : h1) * w;
+        for (x = 0; x < w; x++) {
+          out[r3 + x] = (tmp[r1 + x] + 4 * tmp[r2 + x] + 6 * tmp[r3 + x] +
+            4 * tmp[r4 + x] + tmp[r5 + x] + 8) >> 4;
+        }
+      }
+      return out;
+    }
+
+    // Unsharp mask 2 radius: radius kecil menegaskan tepi huruf, radius sedang
+    // menambah kontras lokal supaya hasil tidak buram seperti foto biasa.
+    function dokTajamArray(arr, w, h, halus, sedang) {
+      var b1 = dokBlurArray(arr, w, h);
+      var b2 = dokBlurArray(b1, w, h);
+      var a1 = halus === undefined ? 1.05 : halus;
+      var a2 = sedang === undefined ? 0.28 : sedang;
+      for (var i = 0, n = arr.length; i < n; i++) {
+        var v = arr[i] + a1 * (arr[i] - b1[i]) + a2 * (arr[i] - b2[i]);
+        arr[i] = v < 0 ? 0 : (v > 255 ? 255 : v);
+      }
+    }
+
+    function dokTajamWarna(d, lum, w, h, amount) {
+      var b1 = dokBlurArray(lum, w, h);
+      var b2 = dokBlurArray(b1, w, h);
+      var a2 = amount > 0.7 ? 0.24 : 0.12;
+      for (var i = 0, p = 0; i < lum.length; i++, p += 4) {
+        var delta = amount * (lum[i] - b1[i]) + a2 * (lum[i] - b2[i]);
+        if (delta < -48) delta = -48; else if (delta > 48) delta = 48;
+        if (!delta) continue;
+        var r = d[p] + delta, g = d[p + 1] + delta, b = d[p + 2] + delta;
+        d[p] = r < 0 ? 0 : (r > 255 ? 255 : r);
+        d[p + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+        d[p + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
+      }
+    }
+
+    // LUT levels: regangkan [lo..hi] ke 0..255 + kontras + potong putih/hitam.
+    function dokBuatLut(lo, hi, kontras, putih, hitam) {
+      var lut = new Uint8Array(256);
+      var rentang = hi - lo;
+      if (rentang < 24) rentang = 24;
+      var skala = 255 / rentang;
+      for (var i = 0; i < 256; i++) {
+        var v = (i - lo) * skala;
+        if (v < 0) v = 0; else if (v > 255) v = 255;
+        var y = (v - 127.5) * kontras + 127.5;
+        if (putih && y > putih) y = 255;
+        if (hitam && y < hitam) y = 0;
+        lut[i] = y < 0 ? 0 : (y > 255 ? 255 : y);
+      }
+      return lut;
+    }
+
     function dokFilter(img, mode) {
-      var d = img.data, w = img.width, h = img.height, total = w * h;
-      var i, p, v, x, y;
+      var d = img.data, w = img.width, h = img.height, N = w * h;
+      if (N < 16) return;
+      if (!mode) mode = 'warna';
+      var i, p, x, y, gray, hist;
+
+      // 1. Luminansi + histogram
+      gray = new Uint8ClampedArray(N);
+      hist = new Int32Array(256);
+      for (i = 0, p = 0; i < N; i++, p += 4) {
+        var g = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
+        gray[i] = g; hist[g]++;
+      }
+
+      // Mode 'asli': foto apa adanya, hanya dipertajam ringan (kompensasi warp).
+      if (mode === 'asli') {
+        dokTajamWarna(d, gray, w, h, 0.5);
+        return;
+      }
+
+      // 2. Perkiraan "kertas" lokal hanya dari piksel terang (bukan dari teks/foto gelap).
+      //    Integral 2 lapis: jumlah nilai kertas + jumlah piksel kertas di jendela.
+      var W = w + 1;
+      var S = new Int32Array(W * (h + 1));
+      var C = new Int32Array(W * (h + 1));
+      var thr = dokOtsu(gray);
+      var batasKertas = Math.max(56, Math.min(225, Math.round(thr * 0.9)));
+      var totKertas = 0, nKertas = 0;
+      for (y = 0; y < h; y++) {
+        var rs = 0, rc = 0, row = y * w, rn = y * W, rnn = (y + 1) * W;
+        for (x = 0; x < w; x++) {
+          var gv = gray[row + x];
+          if (gv >= batasKertas) { rs += gv; rc++; }
+          S[rnn + x + 1] = S[rn + x + 1] + rs;
+          C[rnn + x + 1] = C[rn + x + 1] + rc;
+        }
+        totKertas += rs; nKertas += rc;
+      }
+      var bgGlobal = nKertas ? (totKertas / nKertas) : 255;
+      var rad = Math.max(10, Math.round(Math.min(w, h) / 14));
+      var bg = new Uint8Array(N);
+      for (y = 0; y < h; y++) {
+        var y1 = y - rad < 0 ? 0 : y - rad, y2 = y + rad >= h ? h - 1 : y + rad;
+        var iy1 = y1 * W, iy2 = (y2 + 1) * W, baris = y * w;
+        for (x = 0; x < w; x++) {
+          var x1 = x - rad < 0 ? 0 : x - rad, x2 = x + rad >= w ? w - 1 : x + rad;
+          var cN = C[iy2 + x2 + 1] - C[iy1 + x2 + 1] - C[iy2 + x1] + C[iy1 + x1];
+          var m;
+          if (cN >= 6) {
+            var sN = S[iy2 + x2 + 1] - S[iy1 + x2 + 1] - S[iy2 + x1] + S[iy1 + x1];
+            m = sN / cN;
+          } else m = bgGlobal;
+          if (m < 40) m = 40; else if (m > 255) m = 255;
+          bg[baris + x] = m;
+        }
+      }
+
+      // 3. Normalisasi cahaya: kertas lokal dipetakan ke ~246 sehingga bayangan jadi putih.
+      var norm = new Uint8Array(N);
+      var histN = new Int32Array(256);
+      for (i = 0; i < N; i++) {
+        var v = gray[i] * 246 / bg[i];
+        if (v > 255) v = 255; else if (v < 0) v = 0;
+        norm[i] = v; histN[v | 0]++;
+      }
+      var lo = dokPersen(histN, N, 0.02);
+      var hi = dokPersen(histN, N, 0.94);
+      if (hi - lo < 36) lo = Math.max(0, hi - 36);
+      if (hi < 60) hi = 60;
+      var rentang = hi - lo;
+      if (rentang < 24) rentang = 24;
+      var skala = 255 / rentang;
+
       if (mode === 'bw') {
-        var gray = new Uint8ClampedArray(total);
-        for (i = 0, p = 0; i < total; i++, p += 4) {
-          gray[i] = (d[p] * 299 + d[p + 1] * 587 + d[p + 2] * 114) / 1000;
-        }
-        var W = w + 1;
-        var I = new Int32Array(W * (h + 1));
-        for (y = 0; y < h; y++) {
-          var rs = 0;
-          for (x = 0; x < w; x++) {
-            rs += gray[y * w + x];
-            I[(y + 1) * W + (x + 1)] = I[y * W + (x + 1)] + rs;
+        // Teks hitam pekat, kertas putih bersih: pertajam -> Otsu -> buang bintik terisolasi.
+        dokTajamArray(norm, w, h, 1.0, 0.22);
+        var t = dokOtsu(norm);
+        if (t < 112) t = 112; else if (t > 212) t = 212;
+        var hitam = new Uint8Array(N);
+        for (i = 0; i < N; i++) hitam[i] = norm[i] < t ? 1 : 0;
+        // Despeckle: titik gelap yang hanya punya <=1 tetangga gelap dihapus.
+        for (y = 1; y < h - 1; y++) {
+          var rowo = y * w;
+          for (x = 1; x < w - 1; x++) {
+            var idx = rowo + x;
+            var tetangga = hitam[idx - w - 1] + hitam[idx - w] + hitam[idx - w + 1] +
+              hitam[idx - 1] + hitam[idx + 1] +
+              hitam[idx + w - 1] + hitam[idx + w] + hitam[idx + w + 1];
+            if (hitam[idx] && tetangga <= 1) hitam[idx] = 0;
+            else if (!hitam[idx] && tetangga >= 7) hitam[idx] = 1;
           }
         }
-        var r = Math.max(9, Math.round(w / 26));
-        for (y = 0; y < h; y++) {
-          for (x = 0; x < w; x++) {
-            var x1 = x - r < 0 ? 0 : x - r, y1 = y - r < 0 ? 0 : y - r;
-            var x2 = x + r >= w ? w - 1 : x + r, y2 = y + r >= h ? h - 1 : y + r;
-            var cnt = (x2 - x1 + 1) * (y2 - y1 + 1);
-            var sum = I[(y2 + 1) * W + (x2 + 1)] - I[y1 * W + (x2 + 1)] - I[(y2 + 1) * W + x1] + I[y1 * W + x1];
-            var rata = sum / cnt;
-            var nilai = gray[y * w + x] > rata * 0.90 ? 255 : 0;
-            var q = (y * w + x) * 4;
-            d[q] = d[q + 1] = d[q + 2] = nilai;
-          }
+        for (i = 0, p = 0; i < N; i++, p += 4) {
+          var b = hitam[i] ? 0 : 255;
+          d[p] = d[p + 1] = d[p + 2] = b;
         }
         return;
       }
-      var hist = new Int32Array(256);
-      for (i = 0, p = 0; i < total; i++, p += 4) {
-        v = ((d[p] * 299 + d[p + 1] * 587 + d[p + 2] * 114) / 1000) | 0;
-        hist[v]++;
+
+      if (mode === 'abu') {
+        var lutAbu = dokBuatLut(lo, hi, 1.14, 242, 18);
+        for (i = 0; i < N; i++) norm[i] = lutAbu[norm[i]];
+        dokTajamArray(norm, w, h, 1.15, 0.30);
+        for (i = 0, p = 0; i < N; i++, p += 4) {
+          var b2 = norm[i];
+          d[p] = d[p + 1] = d[p + 2] = b2;
+        }
+        return;
       }
-      var akum = 0, lo = 0, hi = 255;
-      for (i = 0; i < 256; i++) { akum += hist[i]; if (akum >= total * 0.02) { lo = i; break; } }
-      akum = 0;
-      for (i = 0; i < 256; i++) { akum += hist[i]; if (akum >= total * 0.985) { hi = i; break; } }
-      if (hi <= lo) { lo = 0; hi = 255; }
-      var gain = 255 / Math.max(1, hi - lo);
-      for (i = 0, p = 0; i < total; i++, p += 4) {
-        if (mode === 'abu') {
-          v = (d[p] * 299 + d[p + 1] * 587 + d[p + 2] * 114) / 1000;
-          v = dokClamp((v - lo) * gain);
-          d[p] = d[p + 1] = d[p + 2] = v;
-        } else {
-          d[p] = dokClamp((d[p] - lo) * gain);
-          d[p + 1] = dokClamp((d[p + 1] - lo) * gain);
-          d[p + 2] = dokClamp((d[p + 2] - lo) * gain);
+
+      // Mode 'warna' (Magic Color): pertahankan warna tinta/stempel, putihkan
+      // kertas + seimbangkan warna cahaya, lalu pertajam 2 radius.
+      var batasTerang = hi > 150 ? hi - 12 : 150;
+      var sr = 0, sg = 0, sb = 0, sc = 0;
+      for (i = 0, p = 0; i < N; i += 4, p += 16) {
+        if (norm[i] >= batasTerang) {
+          var gn = 246 / bg[i];
+          sr += d[p] * gn; sg += d[p + 1] * gn; sb += d[p + 2] * gn; sc++;
         }
       }
+      var wbR = 1, wbG = 1, wbB = 1;
+      if (sc > 12) {
+        var mr = sr / sc, mg = sg / sc, mb = sb / sc;
+        var avg = (mr + mg + mb) / 3;
+        if (mr > 1) wbR = avg / mr;
+        if (mg > 1) wbG = avg / mg;
+        if (mb > 1) wbB = avg / mb;
+        wbR = wbR < 0.82 ? 0.82 : (wbR > 1.18 ? 1.18 : wbR);
+        wbG = wbG < 0.82 ? 0.82 : (wbG > 1.18 ? 1.18 : wbG);
+        wbB = wbB < 0.82 ? 0.82 : (wbB > 1.18 ? 1.18 : wbB);
+      }
+      // norm dipakai ulang untuk luminans akhir (hemat memori).
+      for (i = 0, p = 0; i < N; i++, p += 4) {
+        var gain = 246 / bg[i];
+        if (gain > 3.4) gain = 3.4;
+        var nr = (d[p] * gain * wbR - lo) * skala;
+        var ng = (d[p + 1] * gain * wbG - lo) * skala;
+        var nb = (d[p + 2] * gain * wbB - lo) * skala;
+        nr = (nr - 127.5) * 1.10 + 127.5;
+        ng = (ng - 127.5) * 1.10 + 127.5;
+        nb = (nb - 127.5) * 1.10 + 127.5;
+        nr = nr < 0 ? 0 : (nr > 255 ? 255 : nr);
+        ng = ng < 0 ? 0 : (ng > 255 ? 255 : ng);
+        nb = nb < 0 ? 0 : (nb > 255 ? 255 : nb);
+        var lum = (nr * 77 + ng * 150 + nb * 29) >> 8;
+        if (lum < 244) {
+          nr = lum + (nr - lum) * 1.12;
+          ng = lum + (ng - lum) * 1.12;
+          nb = lum + (nb - lum) * 1.12;
+        }
+        // Kertas yang hampir putih didorong ke putih bersih.
+        var mn = nr < ng ? (nr < nb ? nr : nb) : (ng < nb ? ng : nb);
+        if (mn > 228) {
+          var f = (mn - 228) / 27; if (f > 1) f = 1;
+          f *= 0.85;
+          nr += (255 - nr) * f; ng += (255 - ng) * f; nb += (255 - nb) * f;
+        }
+        nr = nr < 0 ? 0 : (nr > 255 ? 255 : nr);
+        ng = ng < 0 ? 0 : (ng > 255 ? 255 : ng);
+        nb = nb < 0 ? 0 : (nb > 255 ? 255 : nb);
+        d[p] = nr; d[p + 1] = ng; d[p + 2] = nb;
+        norm[i] = (nr * 77 + ng * 150 + nb * 29) >> 8;
+      }
+      dokTajamWarna(d, norm, w, h, 1.15);
     }
 
     function dokPutar(cv, derajat) {
@@ -12072,7 +12380,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       return c;
     }
 
-    function dokBuatHalaman(cv, corners, kertas, filter, rot, cb) {
+    function dokBuatHalaman(cv, corners, kertas, filter, rot, cb, lewatiSrc) {
       var hasil = dokWarp(cv, corners, kertas);
       if (!hasil) { cb(null, 'Gagal memproses perspektif halaman.'); return; }
       var octx = hasil.getContext('2d', { willReadFrequently: true });
@@ -12082,6 +12390,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         octx.putImageData(img, 0, 0);
       } catch (e) { /* filter gagal tidak boleh membatalkan halaman */ }
       var akhir = dokPutar(hasil, rot || 0);
+      // Sumber untuk olah ulang (ganti filter/crop) diperkecil agar puluhan
+      // halaman tidak memakan memori HP, tetapi tetap cukup tajam untuk 200 dpi.
+      // Saat hanya mengganti filter, src lama dipakai ulang (lewatiSrc) agar
+      // proses puluhan halaman lebih cepat dan tidak ada rekompresi berulang.
+      var srcKecil = lewatiSrc ? null : dokKecilkan(cv, 2000);
       akhir.toBlob(function (blob) {
         if (!blob) { cb(null, 'Gagal membuat gambar halaman.'); return; }
         cb({
@@ -12089,10 +12402,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           blob: blob,
           url: URL.createObjectURL(blob),
           w: akhir.width, h: akhir.height,
-          src: cv.toDataURL('image/jpeg', 0.80),
+          src: srcKecil ? srcKecil.toDataURL('image/jpeg', DOK_KUALITAS_SRC) : null,
           corners: corners,
           kertas: kertas,
-          filter: filter,
+          filter: filter || 'warna',
           rot: rot || 0
         });
       }, 'image/jpeg', DOK_KUALITAS_JPEG);
@@ -12167,23 +12480,103 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       return new Blob(bagian, { type: 'application/pdf' });
     }
 
-    function dokSusunPdf(cb, errcb) {
-      var hal = dok.hal.slice();
-      if (!hal.length) { errcb('Belum ada halaman.'); return; }
-      var bytes = new Array(hal.length);
-      var sisa = hal.length, gagal = false;
-      hal.forEach(function (h, i) {
-        h.blob.arrayBuffer().then(function (buf) {
-          if (gagal) return;
-          bytes[i] = new Uint8Array(buf);
-          if (--sisa === 0) {
-            try { cb(dokRakitPdf(hal, bytes)); }
-            catch (e) { errcb('Gagal menyusun PDF: ' + (e.message || e)); }
-          }
-        }).catch(function () {
-          if (!gagal) { gagal = true; errcb('Gagal membaca halaman ' + (i + 1) + '.'); }
-        });
+    // Encode ulang satu halaman JPEG dengan kualitas/ukuran lebih kecil (untuk
+    // dokumen puluhan halaman agar total PDF tetap di bawah batas 20 MB).
+    function dokEncodeUlangBlob(blob, q, skala, cb) {
+      var url = URL.createObjectURL(blob);
+      dokMuatGambar(url, function (im) {
+        URL.revokeObjectURL(url);
+        if (!im) { cb(null, 0, 0); return; }
+        var w = Math.max(1, Math.round((im.naturalWidth || im.width) * skala));
+        var h = Math.max(1, Math.round((im.naturalHeight || im.height) * skala));
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        var x = c.getContext('2d');
+        x.fillStyle = '#ffffff';
+        x.fillRect(0, 0, w, h);
+        x.drawImage(im, 0, 0, w, h);
+        c.toBlob(function (b) { cb(b || null, w, h); }, 'image/jpeg', q);
       });
+    }
+
+    function dokSusunPdf(cb, errcb) {
+      var asli = dok.hal.slice();
+      if (!asli.length) { errcb('Belum ada halaman.'); return; }
+      var batas = DOK_MAKS_MB * 1024 * 1024;
+      var total = 0;
+      asli.forEach(function (h) { total += (h.blob && h.blob.size) || 0; });
+      if (el('dokProgTeks')) el('dokProgTeks').innerText = 'Menyusun PDF (' + asli.length + ' halaman, ' +
+        (total / 1048576).toFixed(2) + ' MB)...';
+
+      function rakit(daftar) {
+        var bytes = new Array(daftar.length);
+        var sisa = daftar.length, gagal = false;
+        daftar.forEach(function (h, i) {
+          h.blob.arrayBuffer().then(function (buf) {
+            if (gagal) return;
+            bytes[i] = new Uint8Array(buf);
+            if (--sisa === 0) {
+              try { cb(dokRakitPdf(daftar, bytes)); }
+              catch (e) { errcb('Gagal menyusun PDF: ' + (e.message || e)); }
+            }
+          }).catch(function () {
+            if (!gagal) { gagal = true; errcb('Gagal membaca halaman ' + (i + 1) + '.'); }
+          });
+        });
+      }
+
+      // Sudah aman: langsung rakit tanpa encode ulang (kualitas terbaik).
+      if (total <= batas * 0.985) { rakit(asli); return; }
+
+      // Terlalu besar (biasanya karena banyak halaman): turunkan kualitas JPEG
+      // bertahap, mulai dari perkiraan yang paling mendekati batas.
+      var opsi = [
+        { q: 0.84, s: 1.0 },
+        { q: 0.74, s: 1.0 },
+        { q: 0.66, s: 0.92 },
+        { q: 0.58, s: 0.84 },
+        { q: 0.52, s: 0.76 },
+        { q: 0.46, s: 0.70 },
+        { q: 0.42, s: 0.62 }
+      ];
+      var mulai = Math.floor((1 - batas / total) * 7);
+      if (mulai < 0) mulai = 0; if (mulai > opsi.length - 1) mulai = opsi.length - 1;
+      var tahap = mulai;
+
+      function cobaTahap() {
+        if (tahap >= opsi.length) {
+          errcb('PDF tetap ' + (total / 1048576).toFixed(1) + ' MB setelah dikompresi otomatis (batas ' +
+            DOK_MAKS_MB + ' MB). Kurangi beberapa halaman lalu kirim ulang.');
+          return;
+        }
+        var o = opsi[tahap];
+        var teks = 'Menyesuaikan ukuran PDF (' + (tahap - mulai + 1) + '/' + (opsi.length - mulai) + ')...';
+        var hasil = new Array(asli.length);
+        var jumlah = 0, idx = 0, sukses = true;
+        function satu() {
+          if (idx >= asli.length) {
+            if (!sukses) { errcb('Gagal menyesuaikan ukuran PDF.'); return; }
+            total = jumlah;
+            if (total <= batas * 0.985) { rakit(hasil); return; }
+            tahap++;
+            cobaTahap();
+            return;
+          }
+          var i = idx++;
+          var h = asli[i];
+          dokEncodeUlangBlob(h.blob, o.q, o.s, function (b, w2, h2) {
+            if (!b) sukses = false;
+            else {
+              jumlah += b.size;
+              hasil[i] = { blob: b, w: w2, h: h2, kertas: h.kertas };
+            }
+            if (el('dokProgTeks')) dokProgres(idx / asli.length * 100, teks + ' ' + idx + '/' + asli.length);
+            satu();
+          });
+        }
+        satu();
+      }
+      cobaTahap();
     }
 
     // ---------- Util dokumen ----------
@@ -12258,6 +12651,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
     function dokSetFilter(f) {
       dok.filter = f;
+      el('dokFilterAsli').classList.toggle('on', f === 'asli');
       el('dokFilterWarna').classList.toggle('on', f === 'warna');
       el('dokFilterAbu').classList.toggle('on', f === 'abu');
       el('dokFilterBw').classList.toggle('on', f === 'bw');
@@ -12273,7 +12667,145 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       return c;
     }
 
-    // ---------- Kamera dokumen ----------
+    // ---------- Kamera dokumen (ala CamScanner: tepi otomatis, auto-jepret, shutter besar) ----------
+    function dokPerbaruiKameraInfo() {
+      var n = dok.hal.length;
+      var jm = el('dokCamJumlah');
+      if (jm) jm.innerText = n + ' halaman';
+      var tb = el('dokCamThumbBtn');
+      if (tb) {
+        if (n) {
+          var th = el('dokCamThumb');
+          if (th) th.src = dok.hal[n - 1].url;
+          tb.classList.remove('hidden');
+        } else tb.classList.add('hidden');
+      }
+      var bt = el('dokCamAuto');
+      if (bt) {
+        bt.classList.toggle('on', dokAuto);
+        bt.innerHTML = dokAuto ? 'Auto &#10003;' : 'Auto';
+      }
+      if (n < DOK_MAKS_HAL) dokAutoPeringatBatas = false;
+    }
+
+    function dokResetAuto() {
+      dokAutoStabil = 0; dokAutoQ = null; dokAutoQTerakhir = null;
+      dokAutoKunci = false; dokAutoAcuan = null; dokAutoLewat = 0;
+    }
+
+    // Dipanggil tiap tick live preview: menilai kestabilan kertas dan memicu
+    // jepret otomatis bila kertas diam cukup lama. Mengembalikan jumlah frame stabil.
+    function dokAutoTick(q) {
+      dokAutoQTerakhir = q;
+      if (!dokAuto) { dokAutoStabil = 0; dokAutoQ = null; return 0; }
+      if (dokAutoKunci) {
+        // Setelah satu halaman diambil, tunggu kertas diganti/diambil dulu
+        // supaya halaman yang sama tidak dijepret berulang-ulang.
+        if (!q) {
+          dokAutoLewat++;
+          if (dokAutoLewat >= 2) { dokAutoKunci = false; dokAutoAcuan = null; dokAutoQ = null; }
+        } else {
+          dokAutoLewat = 0;
+          if (!dokAutoAcuan) dokAutoAcuan = q;
+          else if (dokJarakQuad(q, dokAutoAcuan) > 0.085) {
+            dokAutoKunci = false; dokAutoAcuan = null; dokAutoQ = null; dokAutoStabil = 0;
+          }
+        }
+        return 0;
+      }
+      if (!q) { dokAutoStabil = 0; dokAutoQ = null; return 0; }
+      if (dokLuasQuad(q) < 0.14) { dokAutoStabil = 0; dokAutoQ = null; return 0; }
+      if (dokAutoQ && dokJarakQuad(q, dokAutoQ) <= 0.035) dokAutoStabil++;
+      else {
+        dokAutoStabil = 1;
+        dokAutoQ = q.map(function (p) { return { x: p.x, y: p.y }; });
+      }
+      if (dokAutoStabil >= dokAutoFrame && !dok.sibukJepret) {
+        if (dok.hal.length >= DOK_MAKS_HAL) {
+          dokAutoStabil = 0;
+          if (!dokAutoPeringatBatas) {
+            dokAutoPeringatBatas = true;
+            toast('warn', 'Batas halaman', 'Maksimal ' + DOK_MAKS_HAL + ' halaman tercapai. Tekan Selesai.', 3000);
+          }
+          return 0;
+        }
+        dokAutoKunci = true;
+        dokAutoAcuan = dokAutoQ ? dokAutoQ.slice() : null;
+        dokAutoStabil = 0;
+        dokJepret(true);
+        return 0;
+      }
+      return dokAutoStabil;
+    }
+
+    function dokHentiLive() {
+      if (dokLiveTimer) { clearInterval(dokLiveTimer); dokLiveTimer = null; }
+      dokAutoStabil = 0; dokAutoQ = null;
+      var cvs = el('dokCamOverlay');
+      if (cvs) {
+        try {
+          var cx = cvs.getContext('2d');
+          cx.clearRect(0, 0, cvs.width, cvs.height);
+        } catch (e) {}
+      }
+    }
+
+    function dokMulaiLive() {
+      dokHentiLive();
+      var kecil = document.createElement('canvas');
+      function tick() {
+        if (!dokKameraJalan) { dokHentiLive(); return; }
+        var v = el('dokVideo'), wrap = el('dokCamWrap'), cvs = el('dokCamOverlay');
+        if (!v || !wrap || !cvs || !v.videoWidth) return;
+        var lw = Math.min(320, v.videoWidth);
+        var lh = Math.max(1, Math.round(v.videoHeight * lw / v.videoWidth));
+        if (kecil.width !== lw || kecil.height !== lh) { kecil.width = lw; kecil.height = lh; }
+        try {
+          kecil.getContext('2d', { willReadFrequently: true }).drawImage(v, 0, 0, lw, lh);
+        } catch (e) { return; }
+        var q = dokDeteksiTepi(kecil);
+        var stabil = 0;
+        try { stabil = dokAutoTick(q); } catch (eAuto) { stabil = 0; }
+        var rw = wrap.clientWidth, rh = wrap.clientHeight;
+        if (!rw || !rh) return;
+        if (cvs.width !== rw || cvs.height !== rh) { cvs.width = rw; cvs.height = rh; }
+        var cx = cvs.getContext('2d');
+        cx.clearRect(0, 0, rw, rh);
+        if (q) {
+          cx.beginPath();
+          cx.moveTo(q[0].x * rw, q[0].y * rh);
+          cx.lineTo(q[1].x * rw, q[1].y * rh);
+          cx.lineTo(q[2].x * rw, q[2].y * rh);
+          cx.lineTo(q[3].x * rw, q[3].y * rh);
+          cx.closePath();
+          cx.fillStyle = 'rgba(53,208,163,0.12)';
+          cx.fill();
+          cx.strokeStyle = stabil >= 2 ? '#7cf5d0' : '#35d0a3';
+          cx.lineWidth = stabil >= 2 ? 3.2 : 2.5;
+          cx.stroke();
+          for (var i = 0; i < 4; i++) {
+            cx.beginPath();
+            cx.arc(q[i].x * rw, q[i].y * rh, 4.5, 0, Math.PI * 2);
+            cx.fillStyle = stabil >= 2 ? '#7cf5d0' : '#35d0a3';
+            cx.fill();
+          }
+        }
+        if (stabil >= 2 && q && dokAuto && !dokAutoKunci) {
+          var sisa = Math.max(0, dokAutoFrame - stabil);
+          cx.font = 'bold 13px system-ui, -apple-system, "Segoe UI", sans-serif';
+          cx.textAlign = 'center';
+          var tx = Math.round(rw / 2);
+          cx.fillStyle = 'rgba(5,3,15,.72)';
+          cx.fillRect(tx - 88, rh - 36, 176, 25);
+          cx.fillStyle = '#7cf5d0';
+          cx.fillText(sisa > 0 ? 'Tahan diam\u2026 auto ' + sisa : 'Menjepret\u2026', tx, rh - 18);
+          cx.textAlign = 'start';
+        }
+      }
+      tick();
+      dokLiveTimer = setInterval(tick, 320);
+    }
+
     function dokBukaKamera() {
       if (dokKameraJalan) return;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -12286,9 +12818,17 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       // Bingkai ditampilkan LEBIH DULU: iOS Safari menolak play() pada elemen
       // yang masih display:none, hasilnya pratinjau hitam/kosong.
       dokKameraJalan = true;
+      dok.sibukJepret = false;
       el('dokKameraWrap').classList.remove('hidden');
       el('dokBtnKamera').classList.add('hidden');
+      el('dokStepJenis').classList.add('kam');
       el('dokCamSiap').classList.remove('hidden');
+      el('dokCamHint').innerText = DOK_CAM_HINT;
+      var bt = el('dokBtnJepret');
+      if (bt) { bt.disabled = false; bt.classList.remove('sibuk'); }
+      dokResetAuto();
+      dokPerbaruiKameraInfo();
+      try { el('halDok').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
 
       function mulai(constraint) {
         return navigator.mediaDevices.getUserMedia(constraint).then(function (s) {
@@ -12299,17 +12839,36 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           v.setAttribute('autoplay', 'true');
           v.muted = true;
           v.srcObject = s;
+          // Fokus kontinu bila didukung kamera: teks lebih tajam, tidak "mencari fokus".
+          try {
+            var tr = s.getVideoTracks && s.getVideoTracks()[0];
+            if (tr && tr.applyConstraints) {
+              var pr = tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+              if (pr && pr.catch) pr.catch(function () {});
+            }
+          } catch (eFocus) {}
           dokPasangVideo(v);
           var p = v.play();
           if (p && p.catch) p.catch(function () {}); // diulang saat metadata siap
         });
       }
 
-      mulai({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false })
-        .catch(function () {
-          // Sebagian HP menolak kombinasi resolusi ideal -> coba tanpa syarat ukuran.
-          return mulai({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-        })
+      var daftarConst = [
+        { video: { facingMode: { ideal: 'environment' }, width: { ideal: 3264 }, height: { ideal: 2448 } }, audio: false },
+        { video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1920 } }, audio: false },
+        { video: { facingMode: { ideal: 'environment' } }, audio: false }
+      ];
+      function cobaConst(i) {
+        return mulai(daftarConst[i]).catch(function (err) {
+          var nm = (err && err.name) || '';
+          if (i + 1 < daftarConst.length && (nm === 'OverconstrainedError' ||
+              nm === 'ConstraintNotSatisfiedError' || nm === 'TypeError' || nm === 'AbortError')) {
+            return cobaConst(i + 1);
+          }
+          throw err;
+        });
+      }
+      cobaConst(0)
         .catch(function (err) {
           var nama = (err && err.name) || 'Error';
           var pesan = 'Pakai tombol Upload file.';
@@ -12330,49 +12889,117 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     function dokPasangVideo(v) {
       var sudah = false;
       function siap() {
-        if (!v.videoWidth) return;
+        if (!dokKameraJalan || !v.videoWidth) return;
         el('dokCamWrap').style.aspectRatio = v.videoWidth + ' / ' + v.videoHeight;
-        if (sudah) return;
-        sudah = true;
-        el('dokCamSiap').classList.add('hidden');
+        if (!sudah) {
+          sudah = true;
+          el('dokCamSiap').classList.add('hidden');
+          dokMulaiLive();
+        }
         if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
       }
-      v.addEventListener('loadedmetadata', siap);
-      v.addEventListener('canplay', siap);
-      v.addEventListener('playing', siap);
-      v.addEventListener('resize', siap);
+      v.onloadedmetadata = siap;
+      v.oncanplay = siap;
+      v.onplaying = siap;
+      v.onresize = siap;
       setTimeout(siap, 1200);
       setTimeout(siap, 3000);
     }
 
     function dokTutupKamera() {
+      dokHentiLive();
       if (dokStream) {
         dokStream.getTracks().forEach(function (t) { t.stop(); });
         dokStream = null;
       }
       dokKameraJalan = false;
+      dok.sibukJepret = false;
+      dokResetAuto();
       var v = el('dokVideo');
       try { v.pause(); } catch (e) {}
       try { v.srcObject = null; } catch (e2) {}
       el('dokCamSiap').classList.remove('hidden');
       el('dokKameraWrap').classList.add('hidden');
       el('dokBtnKamera').classList.remove('hidden');
+      el('dokStepJenis').classList.remove('kam');
+      var bt = el('dokBtnJepret');
+      if (bt) { bt.disabled = false; bt.classList.remove('sibuk'); }
     }
 
-    function dokJepret() {
+    // Jepret = deteksi tepi + crop + filter otomatis, halaman langsung masuk daftar,
+    // kamera tetap terbuka supaya bisa lanjut halaman berikutnya (seperti CamScanner).
+    function dokJepret(auto) {
+      if (dok.sibukJepret) return;
       var v = el('dokVideo');
-      if (!v.videoWidth) { toast('err', 'Kamera belum siap', 'Tunggu sebentar lalu coba lagi.', 3000); return; }
+      if (!v.videoWidth) {
+        if (!auto) toast('err', 'Kamera belum siap', 'Tunggu sebentar lalu coba lagi.', 3000);
+        dokAutoKunci = false;
+        return;
+      }
+      if (dok.hal.length >= DOK_MAKS_HAL) {
+        if (!auto) toast('warn', 'Batas halaman', 'Maksimal ' + DOK_MAKS_HAL + ' halaman per dokumen.', 3500);
+        dokAutoKunci = false;
+        return;
+      }
+      dokBatalkanPending();
+      dok.sibukJepret = true;
+      // Kunci auto-jepret sampai kertas diganti/diambil dari bingkai.
+      dokAutoKunci = true;
+      dokAutoAcuan = dokAutoQTerakhir ? dokAutoQTerakhir.map(function (p) { return { x: p.x, y: p.y }; }) : null;
+      dokAutoQ = null; dokAutoStabil = 0; dokAutoLewat = 0;
+      var bt = el('dokBtnJepret');
+      bt.disabled = true;
+      bt.classList.add('sibuk');
+      var flash = el('dokCamFlash');
+      flash.classList.add('on');
+      setTimeout(function () { flash.classList.remove('on'); }, 120);
+
       var c = document.createElement('canvas');
       c.width = v.videoWidth;
       c.height = v.videoHeight;
       c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-      c = dokKecilkan(c, 2200);
-      dokTutupKamera();
+      c = dokKecilkan(c, DOK_SISI_MAKS);
       bunyi('scan');
-      try { if (navigator.vibrate) navigator.vibrate(80); } catch (e) {}
-      var q = dokDeteksiTepi(c);
-      dokBukaEditor(c, q || dokPenuh(), 'baru',
-        q ? 'Tepi kertas terdeteksi otomatis. Geser titik bila perlu.' : 'Tepi kertas tidak terdeteksi. Atur 4 titik sudut secara manual.');
+      try { if (navigator.vibrate) navigator.vibrate(70); } catch (e) {}
+      el('dokCamHint').innerText = 'Memproses halaman...';
+
+      function selesai() {
+        dok.sibukJepret = false;
+        bt.disabled = false;
+        bt.classList.remove('sibuk');
+        if (dokKameraJalan) el('dokCamHint').innerText = DOK_CAM_HINT;
+      }
+
+      // Beri kesempatan browser menggambar status "Memproses..." sebelum CPU bekerja.
+      setTimeout(function () {
+        var q = dokDeteksiTepi(c);
+        dokBuatHalaman(c, q || dokPenuh(), dok.kertas, dok.filter, 0, function (hal, err) {
+          if (!hal) {
+            dokAutoKunci = false;
+            selesai();
+            toast('err', 'Gagal memproses halaman', err || '', 4000);
+            return;
+          }
+          if (dok.hal.length >= DOK_MAKS_HAL) {
+            dokAutoKunci = false;
+            selesai();
+            toast('warn', 'Batas halaman', 'Maksimal ' + DOK_MAKS_HAL + ' halaman per dokumen.', 3500);
+            return;
+          }
+          dok.hal.push(hal);
+          selesai();
+          dokRenderSemua();
+          if (q) {
+            toast('ok', 'Halaman ' + dok.hal.length + ' ditambahkan',
+              auto ? 'Tepi terdeteksi. Siapkan halaman berikutnya \u2014 kamera menjepret sendiri.'
+                   : 'Tepi terdeteksi otomatis. Ambil halaman berikutnya atau tekan Selesai.',
+              auto ? 1400 : 1800);
+          } else {
+            toast('warn', 'Halaman ' + dok.hal.length + ' ditambahkan',
+              'Tepi kertas tidak terdeteksi otomatis. Setelah selesai, ketuk halaman lalu Atur tepi.', 3200);
+          }
+        });
+      }, 30);
     }
 
     // ---------- Editor tepi / crop manual ----------
@@ -12451,6 +13078,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           tombol.disabled = false;
           tombol.innerText = 'Proses halaman';
           if (!hal) { toast('err', 'Gagal memproses', err || '', 4500); return; }
+          dokBatalkanPending();
           if (ed.target === 'edit' && dok.hal[ed.idx]) {
             var lama = dok.hal[ed.idx];
             try { URL.revokeObjectURL(lama.url); } catch (e) {}
@@ -12469,6 +13097,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           dokEdit = null;
           el('dokEditor').classList.remove('show');
           dokRenderSemua();
+          if (el('dokPreview').classList.contains('show')) dokTampilPreview();
         });
       }, 40);
     }
@@ -12501,11 +13130,13 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       var url = URL.createObjectURL(f);
       dokMuatGambar(url, function (im) {
         if (!im) { URL.revokeObjectURL(url); cb('File bukan gambar yang valid.'); return; }
-        var c = dokCanvasDari(im, 2200);
+        var c = dokCanvasDari(im, DOK_SISI_MAKS);
         URL.revokeObjectURL(url);
         var q = dokDeteksiTepi(c) || dokPenuh();
         dokBuatHalaman(c, q, dok.kertas, dok.filter, 0, function (hal, err) {
           if (!hal) { cb(err || 'Gagal memproses gambar.'); return; }
+          if (dok.hal.length >= DOK_MAKS_HAL) { cb('Batas ' + DOK_MAKS_HAL + ' halaman tercapai.'); return; }
+          dokBatalkanPending();
           dok.hal.push(hal);
           cb(null);
         });
@@ -12532,7 +13163,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
               el('dokProsesInfo').innerHTML = '<span class="spin"></span> Merender halaman PDF ' + (i + 1) + ' dari ' + total + '...';
               doc.getPage(i + 1).then(function (page) {
                 var vp1 = page.getViewport({ scale: 1 });
-                var skala = Math.min(2.4, 1500 / vp1.width);
+                // Render sekitar 200 dpi (A4 ~1654 px) agar teks PDF tetap tajam.
+                var skala = Math.min(3.2, 1700 / vp1.width);
                 if (skala < 0.5) skala = 0.5;
                 var vp = page.getViewport({ scale: skala });
                 var c = document.createElement('canvas');
@@ -12543,7 +13175,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
                 ctx.fillRect(0, 0, c.width, c.height);
                 page.render({ canvasContext: ctx, viewport: vp }).promise.then(function () {
                   dokBuatHalaman(c, dokPenuh(), dok.kertas, dok.filter, 0, function (hal) {
-                    if (hal) dok.hal.push(hal);
+                    if (hal && dok.hal.length < DOK_MAKS_HAL) { dokBatalkanPending(); dok.hal.push(hal); }
                     i++;
                     lanjut();
                   });
@@ -12560,76 +13192,107 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
     function dokProsesBerkas(list) {
       var files = Array.prototype.slice.call(list || []);
-      if (!files.length) return;
+      if (!files.length || dok.sibukBerkas) return;
       if (dok.hal.length + files.length > DOK_MAKS_HAL) {
-        toast('err', 'Terlalu banyak file', 'Maksimal ' + DOK_MAKS_HAL + ' halaman per dokumen.', 4500);
+        toast('err', 'Terlalu banyak file', 'Maksimal ' + DOK_MAKS_HAL + ' halaman per dokumen (sisa ' +
+          Math.max(0, DOK_MAKS_HAL - dok.hal.length) + ' halaman).', 5000);
         return;
       }
+      dok.sibukBerkas = true;
       dokTutupKamera();
-      el('dokBtnLanjutHal').classList.remove('hidden');
       var info = el('dokProsesInfo');
       var idx = 0;
       function lanjut() {
         if (idx >= files.length) {
+          dok.sibukBerkas = false;
           info.innerText = '';
           dokRenderSemua();
-          if (dok.hal.length) toast('ok', 'File ditambahkan', dok.hal.length + ' halaman siap diatur.', 2200);
+          if (dok.hal.length) toast('ok', 'File selesai diproses', dok.hal.length + ' halaman siap diatur.', 2200);
           return;
         }
         var f = files[idx++];
         info.innerHTML = '<span class="spin"></span> Memproses ' + dokEsc(f.name || 'file') + ' (' + idx + '/' + files.length + ')...';
         var nama = f.name || '';
+        function selesaiSatu() {
+          dokRenderSemua();
+          lanjut();
+        }
         if (f.type === 'application/pdf' || /\.pdf$/i.test(nama)) {
           dokDariPdf(f, function (jml, err) {
             if (err) toast('err', 'PDF gagal diproses', err, 6000);
             else if (jml) toast('ok', 'PDF ditambahkan', jml + ' halaman dari ' + nama, 2500);
-            lanjut();
+            selesaiSatu();
           });
         } else if (/^image\//.test(f.type) || /\.(jpe?g|png)$/i.test(nama)) {
           if (f.size > DOK_MAKS_MB * 1024 * 1024) {
-            toast('err', 'Gambar terlalu besar', nama + ' melebihi ' + DOK_MAKS_MB + ' MB.', 5000);
-            lanjut();
+            toast('err', 'Gambar terlalu besar', nama + ' (' + (f.size / 1048576).toFixed(1) + ' MB) melebihi batas ' +
+              DOK_MAKS_MB + ' MB.', 5000);
+            selesaiSatu();
             return;
           }
           dokDariGambar(f, function (err) {
             if (err) toast('err', 'Gambar gagal diproses', err, 5000);
-            lanjut();
+            selesaiSatu();
           });
         } else {
           toast('warn', 'Jenis file dilewati', nama + ' bukan JPG, PNG, atau PDF.', 4000);
-          lanjut();
+          selesaiSatu();
         }
       }
       lanjut();
     }
 
     // ---------- Kelola halaman ----------
+    // Dokumen berubah setelah unggahan gagal: batalkan sesi lama agar PDF yang
+    // dikirim berikutnya adalah susunan terbaru.
+    function dokBatalkanPending() {
+      if (!dokUnggah) return;
+      try { dokBatalUnggah(); } catch (e) {}
+      dokSetKirim(false);
+    }
+
     function dokPerbaruiJumlah() {
-      var n = dok.hal.length;
+      var n = dok.hal.length, bytes = 0;
+      dok.hal.forEach(function (h) { bytes += (h.blob && h.blob.size) || 0; });
       el('dokJumlahHal').innerText = n ? n + ' halaman siap' : 'Belum ada halaman';
-      el('dokJumlahSub').innerText = n ? 'Periksa urutan dan crop di langkah 2.' : 'Tambahkan lewat kamera atau upload.';
-      el('dokBtnLanjutHal').classList.toggle('hidden', !n);
+      el('dokJumlahSub').innerText = n
+        ? '\u00b1' + (bytes / 1048576).toFixed(1) + ' MB \u00b7 ketuk gambar untuk ganti filter, putar, atau atur tepi.'
+        : 'Tambahkan lewat kamera atau upload. Puluhan halaman sekaligus tidak masalah.';
+      el('dokBtnKeMeta').classList.toggle('hidden', !n);
       el('dokBtnTambahHal').classList.toggle('hidden', n >= DOK_MAKS_HAL);
+      el('dokUrutHint').classList.toggle('hidden', !n);
+      var fs = el('dokBtnFilterSemua');
+      if (fs) fs.classList.toggle('hidden', !n);
     }
 
     function dokRenderSemua() {
       dokRenderGrid();
       dokRenderReview();
       dokPerbaruiJumlah();
+      dokPerbaruiKameraInfo();
     }
 
     function dokHapusHalaman(i) {
       var h = dok.hal[i];
       if (!h) return;
       if (!confirm('Hapus halaman ' + (i + 1) + '?')) return;
+      dokBatalkanPending();
       try { URL.revokeObjectURL(h.url); } catch (e) {}
       dok.hal.splice(i, 1);
+      if (el('dokPreview').classList.contains('show')) {
+        if (!dok.hal.length) el('dokPreview').classList.remove('show');
+        else {
+          if (dokPreviewIdx >= dok.hal.length) dokPreviewIdx = dok.hal.length - 1;
+          dokTampilPreview();
+        }
+      }
       dokRenderSemua();
       toast('warn', 'Halaman dihapus', 'Tersisa ' + dok.hal.length + ' halaman.', 1800);
     }
 
     function dokPindahHalaman(dari, ke) {
       if (dari === ke || dari < 0 || ke < 0 || dari >= dok.hal.length || ke >= dok.hal.length) return;
+      dokBatalkanPending();
       var it = dok.hal.splice(dari, 1)[0];
       dok.hal.splice(ke, 0, it);
       dokRenderSemua();
@@ -12642,12 +13305,15 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
     function dokPutarHalaman(i) {
       var h = dok.hal[i];
-      if (!h) return;
+      if (!h || dok.sibukHalaman || dokSibukPutar) return;
+      dokSibukPutar = true;
       dokMuatGambar(h.url, function (im) {
-        if (!im) { toast('err', 'Gagal memutar halaman', '', 3000); return; }
+        if (!im) { dokSibukPutar = false; toast('err', 'Gagal memutar halaman', '', 3000); return; }
         var c = dokPutar(dokCanvasDari(im, 2400), 90);
         c.toBlob(function (blob) {
+          dokSibukPutar = false;
           if (!blob) return;
+          dokBatalkanPending();
           try { URL.revokeObjectURL(h.url); } catch (e) {}
           h.blob = blob;
           h.url = URL.createObjectURL(blob);
@@ -12655,6 +13321,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           h.h = c.height;
           h.rot = ((h.rot || 0) + 90) % 360;
           dokRenderSemua();
+          if (el('dokPreview').classList.contains('show')) dokTampilPreview();
           toast('ok', 'Halaman diputar', 'Halaman ' + (i + 1) + ' \u00b7 ' + h.rot + '\u00b0', 1500);
         }, 'image/jpeg', DOK_KUALITAS_JPEG);
       });
@@ -12662,7 +13329,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
     function dokEditCrop(i) {
       var h = dok.hal[i];
-      if (!h) return;
+      if (!h || dok.sibukHalaman) return;
       dokMuatGambar(h.src, function (im) {
         if (!im) { toast('err', 'Sumber halaman hilang', 'Hapus lalu scan ulang halaman ini.', 4000); return; }
         var c = dokCanvasDari(im, 2200);
@@ -12670,18 +13337,129 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       });
     }
 
+    // Olah ulang satu halaman dari foto sumber (src) dengan filter baru.
+    // Crop, ukuran kertas, dan rotasi halaman dipertahankan.
+    function dokOlahUlangHalaman(idx, filter, cb) {
+      var h = dok.hal[idx];
+      if (!h) { cb && cb('Halaman tidak ditemukan.'); return; }
+      dokMuatGambar(h.src, function (im) {
+        if (!im) { cb && cb('Sumber halaman tidak ditemukan.'); return; }
+        var c = dokCanvasDari(im, 2200);
+        dokBuatHalaman(c, h.corners || dokPenuh(), h.kertas || dok.kertas, filter, h.rot || 0, function (hal, err) {
+          if (!hal) { cb && cb(err || 'Gagal memproses halaman.'); return; }
+          var lama = dok.hal[idx];
+          if (!lama) { try { URL.revokeObjectURL(hal.url); } catch (e0) {} cb && cb(null); return; }
+          // Pertahankan sumber asli agar ganti filter berulang tidak menurunkan mutu.
+          hal.src = lama.src; hal.corners = lama.corners; hal.kertas = lama.kertas; hal.rot = lama.rot;
+          try { URL.revokeObjectURL(lama.url); } catch (e) {}
+          dok.hal[idx] = hal;
+          cb && cb(null);
+        }, true);
+      });
+    }
+
+    function dokPreviewSibuk(on, teks) {
+      var box = el('dokPrevSibuk');
+      if (!box) return;
+      if (teks) el('dokPrevSibukTeks').innerText = teks;
+      box.classList.toggle('hidden', !on);
+      var pf = el('dokPrevFilter');
+      if (pf) pf.setAttribute('data-sibuk', on ? '1' : '0');
+      ['dokPrevPutar', 'dokPrevCrop', 'dokPrevHapus', 'dokPrevSemua'].forEach(function (id) {
+        var b = el(id); if (b) b.disabled = on;
+      });
+      var sb = el('dokPrevSebelum'), ss = el('dokPrevSesudah');
+      if (sb) sb.disabled = on || dokPreviewIdx <= 0;
+      if (ss) ss.disabled = on || dokPreviewIdx >= dok.hal.length - 1;
+    }
+
+    function dokGantiFilterHalaman(idx, f) {
+      var h = dok.hal[idx];
+      if (!h || dok.sibukHalaman) return;
+      if ((h.filter || 'warna') === f) return;
+      dok.sibukHalaman = true;
+      dokPreviewSibuk(true, 'Memproses filter ' + dokLabelFilter(f) + '...');
+      setTimeout(function () {
+        dokOlahUlangHalaman(idx, f, function (err) {
+          dok.sibukHalaman = false;
+          dokPreviewSibuk(false);
+          if (err) { toast('err', 'Filter gagal', err, 4000); return; }
+          dokBatalkanPending();
+          dokRenderSemua();
+          if (el('dokPreview').classList.contains('show')) dokTampilPreview();
+          toast('ok', 'Filter diterapkan', 'Halaman ' + (idx + 1) + ' \u00b7 ' + dokLabelFilter(f), 1600);
+        });
+      }, 40);
+    }
+
+    function dokTerapkanFilterSemua(f) {
+      if (dok.sibukHalaman || !dok.hal.length) return;
+      var target = [];
+      dok.hal.forEach(function (h, i) { if ((h.filter || 'warna') !== f) target.push(i); });
+      if (!target.length) {
+        toast('ok', 'Filter ' + dokLabelFilter(f), 'Semua halaman sudah memakai filter ini.', 2200);
+        return;
+      }
+      if (target.length > 2 && !confirm('Terapkan filter ' + dokLabelFilter(f) + ' ke ' + target.length +
+          ' halaman? Proses ini bisa memakan waktu beberapa detik.')) return;
+      dokBatalkanPending();
+      dok.sibukHalaman = true;
+      var info = el('dokProsesInfo');
+      var n = 0;
+      function lanjut() {
+        if (n >= target.length) {
+          dok.sibukHalaman = false;
+          dokPreviewSibuk(false);
+          if (info) info.innerHTML = '';
+          dokRenderSemua();
+          if (el('dokPreview').classList.contains('show')) dokTampilPreview();
+          toast('ok', 'Filter diterapkan', target.length + ' halaman memakai ' + dokLabelFilter(f) + '.', 2600);
+          return;
+        }
+        var idx = target[n];
+        var teks = 'Memproses halaman ' + (idx + 1) + ' (' + (n + 1) + '/' + target.length + ')...';
+        if (el('dokPreview').classList.contains('show')) {
+          dokPreviewSibuk(true, teks);
+          el('dokPrevJudul').innerText = 'Halaman ' + (idx + 1) + ' dari ' + dok.hal.length;
+        } else if (info) info.innerHTML = '<span class="spin"></span> ' + teks;
+        setTimeout(function () {
+          dokOlahUlangHalaman(idx, f, function () {
+            if (el('dokPreview').classList.contains('show')) dokTampilPreview();
+            n++;
+            lanjut();
+          });
+        }, 25);
+      }
+      lanjut();
+    }
+
     function dokBukaPreview(i) {
       if (!dok.hal[i]) return;
       dokPreviewIdx = i;
-      dokTampilPreview();
       el('dokPreview').classList.add('show');
+      dokPreviewSibuk(false);
+      dokTampilPreview();
     }
 
     function dokTampilPreview() {
+      if (!dok.hal.length) { el('dokPreview').classList.remove('show'); return; }
+      if (dokPreviewIdx >= dok.hal.length) dokPreviewIdx = dok.hal.length - 1;
+      if (dokPreviewIdx < 0) dokPreviewIdx = 0;
       var h = dok.hal[dokPreviewIdx];
-      if (!h) return;
       el('dokPrevImg').src = h.url;
-      el('dokPrevJudul').innerText = 'Halaman ' + (dokPreviewIdx + 1) + ' dari ' + dok.hal.length;
+      el('dokPrevJudul').innerText = 'Halaman ' + (dokPreviewIdx + 1) + ' dari ' + dok.hal.length +
+        ' \u00b7 ' + dokLabelFilter(h.filter || 'warna');
+      Array.prototype.forEach.call(el('dokPrevFilter').children, function (b) {
+        b.classList.toggle('on', b.getAttribute('data-f') === (h.filter || 'warna'));
+      });
+      if (!dok.sibukHalaman) {
+        el('dokPrevSebelum').disabled = dokPreviewIdx <= 0;
+        el('dokPrevSesudah').disabled = dokPreviewIdx >= dok.hal.length - 1;
+        el('dokPrevPutar').disabled = false;
+        el('dokPrevCrop').disabled = false;
+        el('dokPrevHapus').disabled = false;
+        el('dokPrevSemua').disabled = false;
+      }
     }
 
     function dokPasangDrag(kartu, handle, idx) {
@@ -12793,19 +13571,18 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       });
     }
 
-    // ---------- Langkah wizard ----------
+    // ---------- Langkah wizard (3 langkah: 1 Scan+halaman, 2 Metadata, 3 Kirim) ----------
     function dokLangkah(n) {
       dok.langkah = n;
       el('dokStepJenis').classList.toggle('hidden', n !== 1);
-      el('dokStepHalaman').classList.toggle('hidden', n !== 2);
-      el('dokStepMeta').classList.toggle('hidden', n !== 3);
-      el('dokStepReview').classList.toggle('hidden', n !== 4);
+      el('dokStepMeta').classList.toggle('hidden', n !== 2);
+      el('dokStepReview').classList.toggle('hidden', n !== 3);
       Array.prototype.forEach.call(el('dokSteps').children, function (d) {
         var s = Number(d.getAttribute('data-s'));
         d.className = s === n ? 'on' : (s < n ? 'done' : '');
       });
-      if (n === 2) dokRenderGrid();
-      if (n === 4) dokRenderReview();
+      if (n === 1) { dokRenderGrid(); dokPerbaruiJumlah(); }
+      if (n === 3) dokRenderReview();
       try { el('halDok').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
     }
 
@@ -12876,7 +13653,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       dokSetJenis(dok.jenis);
       if (!el('dokTanggal').value) el('dokTanggal').value = tglLokal(new Date());
       dokTampilErr('');
-      dokLangkah(3);
+      dokLangkah(2);
     }
 
     function dokKeReview() {
@@ -12899,7 +13676,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       el('dokHasil').classList.add('hidden');
       el('dokProg').classList.add('hidden');
       if (!dok.kirim) dokSetKirim(false, dokUnggah ? 'Coba lagi' : '');
-      dokLangkah(4);
+      dokLangkah(3);
     }
 
     // ---------- Kirim ke Drive + Spreadsheet ----------
@@ -12912,7 +13689,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     // DOK_BAGIAN_BYTE * 4/3 harus <= ARSIP_MAKS_KARAKTER_BAGIAN di ArsipDok.gs.
     var DOK_BAGIAN_BYTE = 900000;                 // = 1.200.000 karakter base64
     var DOK_COBA_BAGIAN = 4;
-    var DOK_VERSI = '1.2';
+    var DOK_VERSI = '1.4';
     var dokUnggah = null;
     var dokPakaiForm = false;   // true = transport form-urlencoded (seperti absensi)
     var dokTransport = '';
@@ -13022,7 +13799,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       if (dokUnggah) { dokLanjutKirim(); return; }
       var m = dokMeta();
       var err = dokValidasiMeta(m);
-      if (err) { dokTampilErr(err); dokLangkah(3); return; }
+      if (err) { dokTampilErr(err); dokLangkah(2); return; }
       if (!dok.hal.length) { dokLangkah(1); return; }
       if (navigator.onLine === false) {
         dokGagalKirim('Tidak ada koneksi internet. Sambungkan dulu, lalu kirim ulang.');
@@ -13080,6 +13857,13 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       dokApiKirim({ action: 'webDokUploadMulai', pin: S.pin, meta: u.m, total: u.total }, 90000)
         .then(function (r) {
           if (r.kode === 'PIN') { dokBatalUnggah(); dokSetKirim(false); pinDitolak(); return; }
+          if (/tidak dikenal/i.test(r.pesan || '')) {
+            // Backend masih ArsipDok v1.0: aksi bertahap belum ada di server.
+            dokGagalKirim('Server masih versi LAMA (belum mendukung unggah bertahap). ' +
+              'Tempel ulang ArsipDok.gs terbaru di Apps Script, lalu Deploy \u2192 Manage deployments ' +
+              '\u2192 \u270e \u2192 New version \u2192 Deploy. Setelah itu muat ulang halaman ini.');
+            return;
+          }
           if (r.status !== 'SUKSES' || !r.ses) {
             dokGagalKirim(r.pesan || 'Server menolak dokumen.');
             return;
@@ -13321,6 +14105,39 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         });
     }
 
+    // Pratinjau PDF lokal (tanpa upload): susun PDF yang sama seperti yang akan
+    // dikirim, lalu tampilkan di penampil PDF dalam aplikasi.
+    function dokPratinjauPdf() {
+      if (dokSibukPratinjau) return;
+      if (!dok.hal.length) { toast('warn', 'Belum ada halaman', '', 3000); return; }
+      dokSibukPratinjau = true;
+      var tombol = el('dokBtnPreviewPdf');
+      tombol.disabled = true;
+      tombol.innerHTML = '<span class="spin"></span> Menyusun PDF...';
+      el('dokProg').classList.remove('hidden');
+      dokProgres(0, 'Menyusun PDF ' + dok.hal.length + ' halaman...');
+      setTimeout(function () {
+        dokSusunPdf(function (blob) {
+          dokSibukPratinjau = false;
+          el('dokProg').classList.add('hidden');
+          tombol.disabled = false;
+          tombol.innerText = 'Lihat pratinjau PDF';
+          if (dokPdfLokalUrl) { try { URL.revokeObjectURL(dokPdfLokalUrl); } catch (e) {} }
+          dokPdfLokalUrl = URL.createObjectURL(blob);
+          el('dokPdfJudul').innerText = 'Pratinjau PDF \u00b7 ' + dok.hal.length + ' halaman \u00b7 ' +
+            (blob.size / 1048576).toFixed(2) + ' MB';
+          el('dokPdfFrame').src = dokPdfLokalUrl;
+          el('dokPdfView').classList.add('show');
+        }, function (err) {
+          dokSibukPratinjau = false;
+          el('dokProg').classList.add('hidden');
+          tombol.disabled = false;
+          tombol.innerText = 'Lihat pratinjau PDF';
+          toast('err', 'Gagal membuat pratinjau', err || '', 5000);
+        });
+      }, 40);
+    }
+
     function dokBerhasil(r) {
       dok.kirim = false;
       dokSetKirim(false);
@@ -13339,6 +14156,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     function dokReset() {
       dokBatalUnggah();
       dokSetKirim(false);
+      dok.sibukHalaman = false; dokSibukPutar = false; dokSibukPratinjau = false;
+      el('dokPreview').classList.remove('show');
+      el('dokEditor').classList.remove('show');
+      dokEdit = null;
+      dokAutoPeringatBatas = false;
       dok.hal.forEach(function (h) { try { URL.revokeObjectURL(h.url); } catch (e) {} });
       dok.hal = [];
       dok.seq = 0;
@@ -13531,28 +14353,43 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       el('dokFilterWarna').addEventListener('click', function () { dokSetFilter('warna'); });
       el('dokFilterAbu').addEventListener('click', function () { dokSetFilter('abu'); });
       el('dokFilterBw').addEventListener('click', function () { dokSetFilter('bw'); });
+      el('dokFilterAsli').addEventListener('click', function () { dokSetFilter('asli'); });
+      el('dokBtnFilterSemua').addEventListener('click', function () { dokTerapkanFilterSemua(dok.filter); });
 
-      el('dokBtnKamera').addEventListener('click', dokBukaKamera);
-      el('dokBtnTutupKamera').addEventListener('click', dokTutupKamera);
-      el('dokBtnJepret').addEventListener('click', dokJepret);
+      el('dokBtnKamera').addEventListener('click', function () { dokBukaKamera(); });
+      el('dokBtnTutupKamera').addEventListener('click', function () { dokTutupKamera(); });
+      el('dokCamTutupX').addEventListener('click', function () { dokTutupKamera(); });
+      el('dokBtnJepret').addEventListener('click', function () { dokJepret(false); });
       el('dokBtnUpload').addEventListener('click', function () { el('dokFileGambar').click(); });
+      el('dokBtnUploadCam').addEventListener('click', function () { el('dokFileGambar').click(); });
+      el('dokCamThumbBtn').addEventListener('click', function () {
+        if (dok.hal.length) dokBukaPreview(dok.hal.length - 1);
+      });
+      el('dokCamAuto').addEventListener('click', function () {
+        dokAuto = !dokAuto;
+        dokResetAuto();
+        dokAutoPeringatBatas = false;
+        if (!dokAuto) { el('dokCamHint').innerText = DOK_CAM_HINT; }
+        dokPerbaruiKameraInfo();
+        toast('ok', dokAuto ? 'Jepret otomatis aktif' : 'Jepret otomatis nonaktif',
+          dokAuto ? 'Tahan kertas diam sebentar, kamera menjepret sendiri.' : 'Gunakan tombol putih untuk menjepret manual.', 2200);
+      });
       el('dokFileGambar').addEventListener('change', function () {
         var f = this.files;
         this.value = '';
         dokProsesBerkas(f);
       });
 
-      el('dokBtnLanjutHal').addEventListener('click', function () { dokLangkah(2); });
       el('dokBtnTambahHal').addEventListener('click', function () {
         dokLangkah(1);
-        toast('ok', 'Tambah halaman', 'Gunakan kamera atau Upload file.', 2000);
+        setTimeout(function () { dokBukaKamera(); }, 80);
       });
       el('dokBtnKembali1').addEventListener('click', function () { dokLangkah(1); });
       el('dokBtnKeMeta').addEventListener('click', dokKeMeta);
-      el('dokBtnKembali2').addEventListener('click', function () { dokLangkah(2); });
       el('dokBtnKeReview').addEventListener('click', dokKeReview);
-      el('dokBtnKembali3').addEventListener('click', function () { dokLangkah(3); });
+      el('dokBtnKembali3').addEventListener('click', function () { dokLangkah(2); });
       el('dokBtnKirim').addEventListener('click', dokKirim);
+      el('dokBtnPreviewPdf').addEventListener('click', dokPratinjauPdf);
 
       el('dokHasilLihat').addEventListener('click', function () {
         if (dokHasilTerakhir) dokBukaPdf(dokHasilTerakhir);
@@ -13614,6 +14451,46 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       el('dokPrevSesudah').addEventListener('click', function () {
         if (dokPreviewIdx < dok.hal.length - 1) { dokPreviewIdx++; dokTampilPreview(); }
       });
+      // Ganti filter halaman langsung dari pratinjau.
+      el('dokPrevFilter').addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('button[data-f]') : null;
+        if (!b || dok.sibukHalaman) return;
+        dokGantiFilterHalaman(dokPreviewIdx, b.getAttribute('data-f'));
+      });
+      el('dokPrevSemua').addEventListener('click', function () {
+        if (dok.sibukHalaman || !dok.hal.length) return;
+        var h = dok.hal[dokPreviewIdx];
+        if (h) dokTerapkanFilterSemua(h.filter || 'warna');
+      });
+      el('dokPrevPutar').addEventListener('click', function () { dokPutarHalaman(dokPreviewIdx); });
+      el('dokPrevCrop').addEventListener('click', function () { dokEditCrop(dokPreviewIdx); });
+      el('dokPrevHapus').addEventListener('click', function () { dokHapusHalaman(dokPreviewIdx); });
+
+      // Geser kiri/kanan di pratinjau untuk pindah halaman (HP).
+      (function () {
+        var stage = document.querySelector('#dokPreview .stage');
+        if (!stage) return;
+        var x0 = null, y0 = null;
+        stage.addEventListener('touchstart', function (e) {
+          if (e.touches.length !== 1) { x0 = null; return; }
+          x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+        }, { passive: true });
+        stage.addEventListener('touchend', function (e) {
+          if (x0 === null) return;
+          var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+          x0 = null;
+          if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4 || dok.sibukHalaman) return;
+          if (dx < 0 && dokPreviewIdx < dok.hal.length - 1) { dokPreviewIdx++; dokTampilPreview(); }
+          else if (dx > 0 && dokPreviewIdx > 0) { dokPreviewIdx--; dokTampilPreview(); }
+        }, { passive: true });
+      })();
+
+      document.addEventListener('keydown', function (e) {
+        if (!el('dokPreview').classList.contains('show')) return;
+        if (e.key === 'ArrowLeft' && dokPreviewIdx > 0) { dokPreviewIdx--; dokTampilPreview(); }
+        else if (e.key === 'ArrowRight' && dokPreviewIdx < dok.hal.length - 1) { dokPreviewIdx++; dokTampilPreview(); }
+        else if (e.key === 'Escape') el('dokPreview').classList.remove('show');
+      });
 
       el('dokNilai').addEventListener('input', function () {
         var n = Number(this.value.replace(/\D/g, '')) || 0;
@@ -13646,6 +14523,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       el('dokPdfTutup').addEventListener('click', function () {
         el('dokPdfView').classList.remove('show');
         el('dokPdfFrame').src = 'about:blank';
+        if (dokPdfLokalUrl) { try { URL.revokeObjectURL(dokPdfLokalUrl); } catch (e) {} dokPdfLokalUrl = null; }
       });
     })();
 
