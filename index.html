@@ -10513,11 +10513,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
     <div id="halAbsen">
 
-    <div class="card">
-      <label>Absen otomatis</label>
-      <div class="hint" id="jenisHint" style="margin-top:4px">Scan QR: mulai <b>05.30</b> tercatat <b>Berangkat</b> (pilih proyek), mulai <b>16.00</b> tercatat <b>Pulang</b>. Sebelum 05.30 belum bisa absen. Pulang boleh tanpa absen Berangkat.</div>
-    </div>
-
     <div id="videoWrap" class="hidden">
       <video id="video" playsinline muted></video>
       <canvas id="overlay"></canvas>
@@ -10532,7 +10527,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
     <div class="sec-head"><b>Absen manual</b></div>
     <div class="card" style="margin-top:8px">
-      <label for="cariNama">Karyawan lupa / QR rusak: cari nama, lalu ketuk</label>
+      <label for="cariNama">Cari nama karyawan</label>
       <input type="text" id="cariNama" autocomplete="off" placeholder="Ketik nama...">
       <div id="cariHasil"></div>
     </div>
@@ -10545,10 +10540,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     </div>
     <div class="hint" id="rekapTanggal"></div>
     <div id="rekapList"></div>
-
-    <div class="hint">Absen ditentukan otomatis oleh jam server: sebelum 05.30 ditolak, 05.30&ndash;15.59 Berangkat, mulai 16.00 Pulang. Orang yang sudah absen dengan jenis yang sama ditolak. Salah proyek: tombol Pindah di Rekap. Salah orang: tombol Batalkan di Rekap.</div>
-    <div class="hint">Data karyawan disimpan di HP ini, jadi scan langsung berhasil tanpa menunggu spreadsheet.
-      Jam server diambil saat sinkron lalu dihitung di HP agar tetap bisa absen saat offline; data dikirim ke spreadsheet di latar belakang dan dikirim otomatis saat sinyal kembali.</div>
     </div><!-- /halAbsen -->
 
     <div id="halBon" class="hidden">
@@ -10569,7 +10560,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
       <div class="sec-head"><b>Pengajuan terakhir</b></div>
       <div id="bonLog" class="card" style="margin-top:8px"></div>
-      <div class="hint">Pengajuan dikirim di latar belakang, jadi bisa langsung lanjut ke nama berikutnya. Cek tanda "terkirim" atau "gagal" di daftar ini.</div>
     </div>
 
     <div id="halDok" class="hidden">
@@ -10594,7 +10584,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
               <button id="dokBtnKamera" class="dokbtn-scan">&#128247; Buka Kamera &amp; Scan</button>
               <button id="dokBtnUpload" class="ghost dokbtn-upload">&#8682; Upload File (JPG / PNG / PDF)</button>
               <input type="file" id="dokFileGambar" accept="image/jpeg,image/png,application/pdf" multiple class="hidden">
-              <div class="hint" id="dokBatasHint">Maks 20 MB per dokumen &middot; maks 60 halaman &middot; foto otomatis dipotong, diputihkan, dan dipertajam seperti hasil scanner.</div>
               <div id="dokProsesInfo" class="hint"></div>
             </div>
 
@@ -10616,7 +10605,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
                 <button id="dokBtnJepret" class="shutter" title="Ambil foto"><span></span></button>
                 <button id="dokBtnTutupKamera" class="cammini" title="Selesai scan"><span>&#10003;</span><small>Selesai</small></button>
               </div>
-              <div class="hint" id="dokCamHint">Arahkan kamera ke kertas. Tepi dideteksi otomatis; mode Auto menjepret sendiri saat kertas diam. Ketuk tombol putih untuk jepret manual.</div>
+              <div class="hint" id="dokCamHint"></div>
             </div>
           </div>
 
@@ -10640,7 +10629,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
                 </div>
               </div>
             </div>
-            <label style="margin-top:12px">Filter hasil scan <span class="hint" style="font-weight:400">(untuk halaman baru)</span></label>
+            <label style="margin-top:12px">Filter hasil scan</label>
             <div class="seg" id="dokFilterSeg">
               <button id="dokFilterWarna" class="on">Berwarna</button>
               <button id="dokFilterAbu">Grayscale</button>
@@ -10648,19 +10637,17 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
               <button id="dokFilterAsli">Asli</button>
             </div>
             <button id="dokBtnFilterSemua" class="ghost hidden" title="Terapkan filter terpilih ke semua halaman">Terapkan filter ke semua halaman</button>
-            <div class="hint" id="dokJenisHint">Dokumen akan disimpan di folder kategori ini, di dalam subfolder tahun tanggal dokumen.</div>
           </div>
 
           <div class="card dok-hal-card" id="dokHalCard">
             <div class="dokhal-head">
               <div>
                 <b id="dokJumlahHal">Belum ada halaman</b>
-                <small id="dokJumlahSub" class="hint" style="margin-top:2px">Tambahkan lewat kamera atau upload.</small>
+                <small id="dokJumlahSub" class="hint" style="margin-top:2px"></small>
               </div>
               <button id="dokBtnTambahHal" class="mini hidden" title="Scan halaman lagi">+ Halaman</button>
             </div>
             <div class="dokgrid" id="dokGrid"></div>
-            <div class="hint hidden" id="dokUrutHint">Seret pegangan &#10247; untuk mengubah urutan, atau pakai tombol panah. Ketuk gambar untuk pratinjau, filter, putar, dan atur tepi.</div>
             <button id="dokBtnKeMeta" class="dokbtn-next hidden">Lanjut isi metadata &#8594;</button>
           </div>
 
@@ -10710,7 +10697,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
               <label style="margin:0">Pratinjau halaman</label>
               <span class="hint" id="dokReviewJumlah" style="margin:0"></span>
             </div>
-            <div class="hint">Ketuk halaman untuk melihat ukuran penuh &amp; mengatur filter.</div>
             <div class="dokgrid" id="dokReviewGrid"></div>
             <div class="ringkas" id="dokReviewMeta"></div>
             <div id="dokUploadErr" class="errbox hidden"></div>
@@ -10802,7 +10788,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           <button id="gdTabStok">Stok</button>
           <button id="gdTabRiwayat">Riwayat</button>
         </div>
-        <div id="gdStatus" class="hint">Catat barang yang keluar dari gudang, pengembalian alat, dan kelola stok barang.</div>
+        <div id="gdStatus" class="hint"></div>
       </div>
 
       <!-- Barang Keluar -->
@@ -10819,7 +10805,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
         <div class="card">
           <b>Barang yang diambil</b>
-          <label for="gdCariBarang">Cari barang (hanya yang ada stok)</label>
+          <label for="gdCariBarang">Cari barang</label>
           <input type="text" id="gdCariBarang" autocomplete="off" placeholder="Ketik nama barang...">
           <label for="gdBarang">Pilih barang</label>
           <select id="gdBarang"></select>
@@ -10836,7 +10822,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           <label for="gdTanggal">Tanggal</label>
           <input type="date" id="gdTanggal">
           <button id="gdBtnKeluar">Catat Barang Keluar</button>
-          <div class="hint">Satu pengambil boleh mengambil banyak barang. Saat disimpan, barang yang stoknya cukup dicatat; barang yang stoknya kurang dilewati dan dilaporkan. Barang <b>Alat</b> bisa dikembalikan lewat tab Pengembalian; <b>Konsumabel</b> tidak perlu dikembalikan.</div>
         </div>
       </div>
 
@@ -10847,7 +10832,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             <b>Alat yang masih dipinjam</b>
             <button id="gdBtnMuatPinjam" class="ghost mini">Muat ulang</button>
           </div>
-          <div class="hint">Dikelompokkan per peminjam. Centang barang yang dikembalikan (jumlah &amp; kondisi bisa diubah), lalu tekan <b>Kembalikan terpilih</b>.</div>
           <div id="gdPinjamList" class="gdlist"></div>
         </div>
       </div>
@@ -10892,7 +10876,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             <button id="gdBtnMuatRiwayat" class="ghost mini">Muat ulang</button>
           </div>
           <div id="gdRiwayatList" class="gdlist"></div>
-          <div class="hint">Menampilkan 40 transaksi terakhir (barang keluar dan pengembalian) dari Spreadsheet GUDANG SSP.</div>
         </div>
       </div>
     </div>
@@ -10908,7 +10891,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           <button id="dokEdDeteksi" class="mini" style="flex:1">Deteksi ulang</button>
           <button id="dokEdPenuh" class="mini" style="flex:1">Seluruh foto</button>
         </div>
-        <div class="hint">Geser 4 titik di sudut kertas. Jika ragu, pakai "Seluruh foto" lalu crop manual.</div>
         <div class="row2">
           <button id="dokEdBatal" class="ghost">Batal</button>
           <button id="dokEdProses">Proses halaman</button>
@@ -12055,7 +12037,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     var DOK_KUALITAS_JPEG = 0.92;
     var DOK_KUALITAS_SRC = 0.84;
     var DOK_SISI_MAKS = 3000;       // resolusi kerja foto kamera/upload
-    var DOK_CAM_HINT = 'Arahkan kamera ke kertas. Tepi dideteksi otomatis; mode Auto menjepret sendiri saat kertas diam. Ketuk tombol putih untuk jepret manual.';
+    var DOK_CAM_HINT = '';
 
     var dok = {
       jenis: 'Scan Berkas', kertas: 'A4', filter: 'warna',
@@ -12802,9 +12784,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       dok.jenis = j;
       el('dokJenisSel').value = j;
       el('dokMetaJenis').value = j;
-      var teks = 'Dokumen disimpan di folder "' + j + '/<tahun>".';
-      if (j === 'Invoice') teks = 'Invoice wajib mengisi Nilai Invoice. Dokumen disimpan di folder Invoice/<tahun>.';
-      el('dokJenisHint').innerText = teks;
       el('dokNilaiWrap').classList.toggle('hidden', j !== 'Invoice');
     }
 
@@ -13421,11 +13400,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       dok.hal.forEach(function (h) { bytes += (h.blob && h.blob.size) || 0; });
       el('dokJumlahHal').innerText = n ? n + ' halaman siap' : 'Belum ada halaman';
       el('dokJumlahSub').innerText = n
-        ? '\u00b1' + (bytes / 1048576).toFixed(1) + ' MB \u00b7 ketuk gambar untuk ganti filter, putar, atau atur tepi.'
-        : 'Tambahkan lewat kamera atau upload. Puluhan halaman sekaligus tidak masalah.';
+        ? '\u00b1' + (bytes / 1048576).toFixed(1) + ' MB'
+        : '';
       el('dokBtnKeMeta').classList.toggle('hidden', !n);
       el('dokBtnTambahHal').classList.toggle('hidden', n >= DOK_MAKS_HAL);
-      el('dokUrutHint').classList.toggle('hidden', !n);
       var fs = el('dokBtnFilterSemua');
       if (fs) fs.classList.toggle('hidden', !n);
     }
