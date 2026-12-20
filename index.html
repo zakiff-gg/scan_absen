@@ -10437,7 +10437,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     #menuUtama button { font-size: 12px; padding: 10px 2px; line-height: 1.2; white-space: normal; }
     #gdTab { flex-wrap: wrap; }
     #gdTab button { flex: 1 1 calc(50% - 8px); margin: 0; padding: 10px 6px; font-size: 13px; }
-    #gdPanelKeluar label, #gdPanelStok label, #gdKembaliForm label { margin-top: 12px; }
+    #gdPanelKeluar label, #gdPanelStok label { margin-top: 12px; }
     .gdlist { margin-top: 4px; }
     .gditem { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 10px;
       padding: 11px 12px; margin-top: 8px; background: #19133a; border: 1px solid var(--line); border-radius: 12px; }
@@ -10454,7 +10454,24 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     .gd-empty { color: var(--soft); font-size: 13px; padding: 10px 0; }
     .gdinfo { margin-top: 8px; font-size: 12px; color: var(--soft); line-height: 1.45; }
     .gdinfo b { color: var(--ink); }
-    #gdKembaliJudul, #gdFormJudul { display: block; font-size: 16px; }
+    #gdFormJudul { display: block; font-size: 16px; }
+    .gdpilih { padding: 4px 0; }
+    #gdPengambilBox { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px;
+      padding: 9px 11px; background: #19133a; border: 1px solid var(--line); border-radius: 12px; }
+    #gdPengambilBox b { font-size: 16px; }
+    #gdKeranjang { margin-top: 4px; }
+    .gdgroup { margin-top: 10px; padding: 12px; background: #19133a; border: 1px solid var(--line); border-radius: 14px; }
+    .gdgroup .gdpemilik { font-size: 20px; font-weight: 800; line-height: 1.2; color: var(--ink); word-break: break-word; }
+    .gdgroup .gdgroup-sub { color: var(--soft); font-size: 12px; margin: 2px 0 4px; }
+    .gdret { display: flex; gap: 9px; padding: 10px 0 2px; margin-top: 8px; border-top: 1px dashed var(--line); }
+    .gdret input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; padding: 0; flex: 0 0 auto; }
+    .gdret-utama { flex: 1; min-width: 0; }
+    .gdret-utama b { display: block; }
+    .gdret-utama small { display: block; color: var(--soft); font-size: 12px; margin-top: 2px; word-break: break-word; }
+    .gdret-ctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 7px; font-size: 12px; color: var(--soft); }
+    .gdret-ctl input { width: 68px; margin: 0; padding: 7px 8px; flex: 0 0 auto; }
+    .gdret-ctl select { width: auto; margin: 0; padding: 7px 8px; flex: 1 1 150px; min-width: 0; }
+    .gdgroup .gdbtnkembali { margin-top: 10px; width: 100%; }
   </style>
 </head>
 <body>
@@ -10497,12 +10514,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     <div id="halAbsen">
 
     <div class="card">
-      <label>Jenis absen</label>
-      <div class="seg">
-        <button id="segBerangkat" class="on">Berangkat</button>
-        <button id="segPulang">Pulang</button>
-      </div>
-      <div class="hint" id="jenisHint" style="margin-top:12px">Berangkat: setelah QR terbaca, pilih proyek di popup.</div>
+      <label>Absen otomatis</label>
+      <div class="hint" id="jenisHint" style="margin-top:4px">Scan QR: mulai <b>05.30</b> tercatat <b>Berangkat</b> (pilih proyek), mulai <b>16.00</b> tercatat <b>Pulang</b>. Sebelum 05.30 belum bisa absen. Pulang boleh tanpa absen Berangkat.</div>
     </div>
 
     <div id="videoWrap" class="hidden">
@@ -10533,9 +10546,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     <div class="hint" id="rekapTanggal"></div>
     <div id="rekapList"></div>
 
-    <div class="hint">Orang yang sudah absen tidak bisa absen lagi (ditolak). Salah proyek: tombol Pindah di Rekap. Salah orang: tombol Batalkan di Rekap.</div>
+    <div class="hint">Absen ditentukan otomatis oleh jam server: sebelum 05.30 ditolak, 05.30&ndash;15.59 Berangkat, mulai 16.00 Pulang. Orang yang sudah absen dengan jenis yang sama ditolak. Salah proyek: tombol Pindah di Rekap. Salah orang: tombol Batalkan di Rekap.</div>
     <div class="hint">Data karyawan disimpan di HP ini, jadi scan langsung berhasil tanpa menunggu spreadsheet.
-      Absen dikirim ke spreadsheet di latar belakang; kalau sinyal putus, data tetap aman dan dikirim otomatis saat sinyal kembali.</div>
+      Jam server diambil saat sinkron lalu dihitung di HP agar tetap bisa absen saat offline; data dikirim ke spreadsheet di latar belakang dan dikirim otomatis saat sinyal kembali.</div>
     </div><!-- /halAbsen -->
 
     <div id="halBon" class="hidden">
@@ -10795,21 +10808,35 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       <!-- Barang Keluar -->
       <div id="gdPanelKeluar">
         <div class="card">
-          <label for="gdPengambil">Nama pengambil</label>
-          <input type="text" id="gdPengambil" autocomplete="off" placeholder="mis. Budi">
-          <label for="gdBarang">Barang yang keluar</label>
+          <label for="gdCariPengambil">Nama pengambil (cari karyawan)</label>
+          <input type="text" id="gdCariPengambil" autocomplete="off" placeholder="Ketik nama karyawan...">
+          <div id="gdPengambilHasil" class="gdpilih"></div>
+          <div id="gdPengambilBox" class="hidden">Pengambil: <b id="gdPengambilNama"></b>
+            <button id="gdBtnGantiPengambil" type="button" class="mini ghost">Ganti</button></div>
+          <label for="gdProyek">Proyek / lokasi</label>
+          <select id="gdProyek"></select>
+        </div>
+
+        <div class="card">
+          <b>Barang yang diambil</b>
+          <label for="gdCariBarang">Cari barang (hanya yang ada stok)</label>
+          <input type="text" id="gdCariBarang" autocomplete="off" placeholder="Ketik nama barang...">
+          <label for="gdBarang">Pilih barang</label>
           <select id="gdBarang"></select>
           <div id="gdBarangInfo" class="gdinfo"></div>
           <label for="gdJumlah">Jumlah</label>
           <input type="text" id="gdJumlah" inputmode="decimal" autocomplete="off" placeholder="0">
-          <label for="gdProyek">Proyek / lokasi (opsional)</label>
-          <input type="text" id="gdProyek" autocomplete="off" placeholder="mis. Fence A">
+          <button id="gdBtnTambah" type="button" class="ghost">+ Tambah ke keranjang</button>
+          <div id="gdKeranjang" class="gdlist"></div>
+        </div>
+
+        <div class="card">
           <label for="gdKet">Keterangan (opsional)</label>
           <input type="text" id="gdKet" autocomplete="off" placeholder="">
           <label for="gdTanggal">Tanggal</label>
           <input type="date" id="gdTanggal">
           <button id="gdBtnKeluar">Catat Barang Keluar</button>
-          <div class="hint">Barang <b>Alat</b> bisa dikembalikan lewat tab Pengembalian. Barang <b>Konsumabel</b> langsung mengurangi stok dan tidak perlu dikembalikan.</div>
+          <div class="hint">Satu pengambil boleh mengambil banyak barang. Saat disimpan, barang yang stoknya cukup dicatat; barang yang stoknya kurang dilewati dan dilaporkan. Barang <b>Alat</b> bisa dikembalikan lewat tab Pengembalian; <b>Konsumabel</b> tidak perlu dikembalikan.</div>
         </div>
       </div>
 
@@ -10820,26 +10847,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             <b>Alat yang masih dipinjam</b>
             <button id="gdBtnMuatPinjam" class="ghost mini">Muat ulang</button>
           </div>
+          <div class="hint">Dikelompokkan per peminjam. Centang barang yang dikembalikan (jumlah &amp; kondisi bisa diubah), lalu tekan <b>Kembalikan terpilih</b>.</div>
           <div id="gdPinjamList" class="gdlist"></div>
-        </div>
-        <div id="gdKembaliForm" class="card hidden">
-          <b id="gdKembaliJudul">Kembalikan alat</b>
-          <div id="gdKembaliInfo" class="gdinfo"></div>
-          <label for="gdKembaliJumlah">Jumlah dikembalikan</label>
-          <input type="text" id="gdKembaliJumlah" inputmode="decimal" autocomplete="off" placeholder="0">
-          <label for="gdKembaliKondisi">Kondisi barang</label>
-          <select id="gdKembaliKondisi">
-            <option value="Baik">Baik</option>
-            <option value="Rusak Ringan">Rusak Ringan</option>
-            <option value="Rusak Berat">Rusak Berat</option>
-            <option value="Hilang">Hilang (stok tidak bertambah)</option>
-          </select>
-          <label for="gdKembaliKet">Keterangan (opsional)</label>
-          <input type="text" id="gdKembaliKet" autocomplete="off">
-          <label for="gdKembaliTanggal">Tanggal</label>
-          <input type="date" id="gdKembaliTanggal">
-          <button id="gdBtnKirimKembali">Catat Pengembalian</button>
-          <button id="gdBtnBatalKembali" class="ghost">Batal</button>
         </div>
       </div>
 
@@ -10965,8 +10974,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     var API_URL = "https://script.google.com/macros/s/AKfycbzkEykXX4YXGZgAWPS_71M60_j8WaXbK5av6lyp6KAV_9BN9QxehV-jZn3xNbh5Jci9SQ/exec";
 
     var KUNCI = 'absenSSP_v4';
-    var S = { pin: '', karyawan: {}, proyek: [], proyekDipilih: '', tanggal: '', absen: {}, queue: [], syncedAt: 0, bonQueue: [], bonLog: [], bonMenunggu: {} };
-    var jenis = 'Berangkat';
+    var S = { pin: '', karyawan: {}, proyek: [], proyekDipilih: '', tanggal: '', absen: {}, queue: [], syncedAt: 0, offsetServer: 0, serverAt: 0, bonQueue: [], bonLog: [], bonMenunggu: {} };
     var stream = null, scanning = false, flushing = false, sinkronJalan = false;
     var recent = {}, lastDecode = 0, lastDetect = 0, labelAktif = false;
     var logList = [];
@@ -10989,6 +10997,19 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     function pad2(n) { return (n < 10 ? '0' : '') + n; }
     function hhmm(d) { return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
     function tglLokal(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+
+    // ---------- Jam server (diambil saat sinkron, lalu dihitung di HP agar bisa offline) ----------
+    function jamServerMs() { return Date.now() + (Number(S.offsetServer) || 0); }
+    function dateServer() { return new Date(jamServerMs()); }
+    function jamServerHHMM() { return hhmm(dateServer()); }
+    function tglServer() { return tglLokal(dateServer()); }
+    // Aturan absen otomatis: < 05.30 belum boleh; 05.30-15.59 Berangkat; >= 16.00 Pulang.
+    function jenisOtomatis(jam) {
+      if (!jam || jam < '05:30') return '';
+      if (jam < '16:00') return 'Berangkat';
+      return 'Pulang';
+    }
+
     // Aturan keterangan SAMA dengan server (pratinjau; server tetap penentu akhir di spreadsheet).
     function ketBerangkat(j) { return (j < '06:00' || j > '08:00') ? 'Telat (Masuk)' : 'Tepat Waktu'; }
     function ketPulang(j) {
@@ -11136,13 +11157,22 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     });
 
     function terapkanSync(r) {
+      // Simpan selisih jam server vs jam HP. Setelah ini semua waktu dihitung dari offset tsb (tetap jalan offline).
+      if (r && r.waktuServer !== undefined && r.waktuServer !== null && r.waktuServer !== '') {
+        var ws = Number(r.waktuServer);
+        if (isFinite(ws) && ws > 0) {
+          S.offsetServer = ws - Date.now();
+          S.serverAt = Date.now();
+        }
+      }
       var kar = {};
       (r.karyawan || []).forEach(function (k) { kar[k.uid] = { nama: k.nama, posisi: k.posisi }; });
       S.karyawan = kar;
       S.proyek = r.proyek || [];
       if (r.bonMenunggu) S.bonMenunggu = r.bonMenunggu;
-      var lama = (S.tanggal === tglLokal(new Date())) ? S.absen : {};
-      S.tanggal = tglLokal(new Date());
+      var hari = tglServer();
+      var lama = (S.tanggal === hari) ? S.absen : {};
+      S.tanggal = hari;
       var ab = {};
       (r.absensi || []).forEach(function (x) {
         var a = ab[x.uid] || (ab[x.uid] = { nama: x.nama, berangkat: null, pulang: null });
@@ -11229,24 +11259,13 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       updateBar();
     }
 
-    function setJenis(j) {
-      jenis = j;
-      el('segBerangkat').classList.toggle('on', j === 'Berangkat');
-      el('segPulang').classList.toggle('on', j === 'Pulang');
-      el('jenisHint').innerText = j === 'Berangkat'
-        ? 'Berangkat: setelah QR terbaca, pilih proyek di popup.'
-        : 'Pulang: otomatis mengikuti proyek saat berangkat.';
-      renderCari();
-    }
-    el('segBerangkat').addEventListener('click', function () { setJenis('Berangkat'); });
-    el('segPulang').addEventListener('click', function () { setJenis('Pulang'); });
-
     // ---------- Proses scan (instan, dari data di HP) ----------
     var modalAktif = false, modalUid = null, modalTimer = null;
 
     function sudahAbsen(uid, jenisAbsen) {
       var a = S.absen[uid];
-      return a ? (jenisAbsen === 'Berangkat' ? a.berangkat : a.pulang) : null;
+      if (!a || !jenisAbsen) return null;
+      return jenisAbsen === 'Berangkat' ? a.berangkat : a.pulang;
     }
 
     function handleScan(raw, dariFoto) {
@@ -11257,7 +11276,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       if (!dariFoto && recent[uid] && now - recent[uid] < 4000) return; // QR yang sama masih di depan kamera
       recent[uid] = now;
 
-      var hari = tglLokal(new Date());
+      var hari = tglServer();
       if (S.tanggal !== hari) { S.absen = {}; S.tanggal = hari; sinkron(); } // ganti hari
 
       var kar = S.karyawan[uid];
@@ -11267,13 +11286,19 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         return;
       }
 
-      var sudah = sudahAbsen(uid, jenis);
+      // Jenis absen ditentukan otomatis dari jam server: <05.30 ditolak, 05.30-15.59 Berangkat, >=16.00 Pulang.
+      var jenisAbsen = jenisOtomatis(jamServerHHMM());
+      if (!jenisAbsen) {
+        toast('warn', kar.nama, 'Belum waktunya absen. Absen dibuka mulai 05.30.', 3500);
+        return;
+      }
+      var sudah = sudahAbsen(uid, jenisAbsen);
       if (sudah) {
-        toast('warn', kar.nama, 'DITOLAK \u00b7 sudah absen ' + jenis + ' hari ini (' + sudah.jam + ')');
+        toast('warn', kar.nama, 'DITOLAK \u00b7 sudah absen ' + jenisAbsen + ' hari ini (' + sudah.jam + ')');
         return;
       }
 
-      if (jenis === 'Berangkat') { bukaModalProyek(uid, 'berangkat'); return; }
+      if (jenisAbsen === 'Berangkat') { bukaModalProyek(uid, 'berangkat'); return; }
       catat(uid, 'Pulang', '');
     }
 
@@ -11367,7 +11392,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       if (tertunda) {
         tertunda.proyek = proyekBaru;
       } else {
-        var now = Date.now();
+        var now = jamServerMs();
         S.queue.push({ id: now + '-' + Math.floor(Math.random() * 1000), uid: uid, jenis: 'Pindah', proyek: proyekBaru, ts: now });
       }
       logList.forEach(function (x) { if (x.uid === uid) x.proyek = proyekBaru; });
@@ -11441,7 +11466,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         S.queue = S.queue.filter(function (x) { return !(x.uid === uid && x.jenis === 'Pindah' && !kirimIds[x.id]); });
       }
 
-      var now = Date.now();
+      var now = jamServerMs();
       var idBatal = now + '-' + Math.floor(Math.random() * 1000);
       if (perluServer) S.queue.push({ id: idBatal, uid: uid, jenis: 'Batal', target: target, ts: now });
 
@@ -11481,8 +11506,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       hasil.sort(function (x, y) { return x.k.nama < y.k.nama ? -1 : 1; });
       hasil = hasil.slice(0, 8);
       if (!hasil.length) { box.innerText = 'Tidak ditemukan.'; return; }
+      var jenisCari = jenisOtomatis(jamServerHHMM());
       hasil.forEach(function (h) {
-        var sudah = sudahAbsen(h.uid, jenis);
+        var sudah = jenisCari ? sudahAbsen(h.uid, jenisCari) : null;
         var row = document.createElement('div');
         row.className = 'cari' + (sudah ? ' sudah' : '');
         var kiri = document.createElement('div');
@@ -11493,7 +11519,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         kiri.appendChild(n); kiri.appendChild(p);
         var tag = document.createElement('div');
         tag.className = 'tag';
-        tag.innerText = sudah ? 'sudah ' + jenis + ' ' + sudah.jam : 'ketuk: absen ' + jenis;
+        tag.innerText = !jenisCari
+          ? 'belum waktunya (mulai 05.30)'
+          : (sudah ? 'sudah ' + jenisCari + ' ' + sudah.jam : 'ketuk: absen ' + jenisCari);
         row.appendChild(kiri); row.appendChild(tag);
         row.addEventListener('click', function () { absenManual(h.uid); });
         box.appendChild(row);
@@ -11504,7 +11532,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       siapkanBunyi();
       el('cariNama').value = '';
       el('cariHasil').innerHTML = '';
-      handleScan(uid, true); // aturan sama persis dengan scan: sudah absen -> ditolak; Berangkat -> pilih proyek
+      handleScan(uid, true); // aturan sama persis dengan scan: otomatis Berangkat/Pulang sesuai jam server
     }
 
     // ---------- Catat absen (lokal dulu, kirim di latar belakang) ----------
@@ -11516,7 +11544,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         toast('warn', kar.nama, 'DITOLAK \u00b7 sudah absen ' + jenisAbsen + ' hari ini (' + sudah.jam + ')');
         return;
       }
-      var now = Date.now();
+      var now = jamServerMs();
       var it = { id: now + '-' + Math.floor(Math.random() * 1000), uid: uid, jenis: jenisAbsen, proyek: proyek, ts: now };
       terapkanLokal(it);
       S.queue.push(it);
@@ -11589,7 +11617,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       el('stDot').style.color = !online ? 'var(--err)' : (n || nb ? 'var(--warn)' : 'var(--ok)');
       el('stTeks').innerText = (online ? 'Online' : 'Offline') + ' \u00b7 ' +
         (n || nb ? [n ? n + ' absen' : '', nb ? nb + ' bon' : ''].filter(Boolean).join(' & ') + ' menunggu kirim' : 'semua terkirim') +
-        (S.syncedAt ? ' \u00b7 sinkron ' + hhmm(new Date(S.syncedAt)) : '');
+        (S.serverAt ? ' \u00b7 jam server ' + hhmm(dateServer()) : (S.syncedAt ? ' \u00b7 sinkron ' + hhmm(new Date(S.syncedAt)) : ''));
     }
     window.addEventListener('online', function () { updateBar(); flush(); flushBon(); sinkron(); });
     window.addEventListener('offline', updateBar);
@@ -14666,15 +14694,20 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
     // ---------- Pergudangan (backend: Gudang.gs / Spreadsheet "GUDANG SSP") ----------
     var gdJalan = (function () {
-      var GD_KUNCI = 'gudangSSP_v1';
-      var G = { barang: [], pinjam: [], riwayat: [], termuat: false, memuat: false, kembaliId: null, editId: null, sibuk: false };
+      var GD_KUNCI = 'gudangSSP_v2';
+      var G = {
+        barang: [], pinjam: [], riwayat: [], termuat: false, memuat: false, sibuk: false,
+        editId: null, pengambil: null, keranjang: []
+      };
       var TAB = { keluar: 'gdPanelKeluar', kembali: 'gdPanelKembali', stok: 'gdPanelStok', riwayat: 'gdPanelRiwayat' };
+      var KONDISI = ['Baik', 'Rusak Ringan', 'Rusak Berat', 'Hilang'];
 
       function gdEl(id) { return document.getElementById(id); }
       function gdPesan(teks) { gdEl('gdStatus').innerText = teks; }
       function gdMemuat(teks) { gdEl('gdStatus').innerHTML = '<span class="spin"></span> ' + teks; }
       function gdTglIni() { return tglLokal(new Date()); }
       function gdFmt(n) { n = Number(n); return isFinite(n) ? String(Math.round(n * 1000) / 1000) : '0'; }
+      function gdBulat(n) { return Math.round(Number(n) * 1000) / 1000; }
 
       function gdSimpanCache() {
         try {
@@ -14751,25 +14784,106 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         }).then(function () { G.memuat = false; });
       }
 
-      // ====== Render ======
+      // ====== Barang keluar: pengambil dari data karyawan ======
+      function gdRenderPengambil() {
+        var cari = gdEl('gdCariPengambil');
+        var box = gdEl('gdPengambilBox');
+        if (G.pengambil) {
+          gdEl('gdPengambilNama').innerText = G.pengambil.nama;
+          box.classList.remove('hidden');
+          cari.classList.add('hidden');
+          cari.value = '';
+          gdEl('gdPengambilHasil').innerHTML = '';
+        } else {
+          box.classList.add('hidden');
+          cari.classList.remove('hidden');
+        }
+      }
+
+      function gdRenderCariPengambil() {
+        var cari = gdEl('gdCariPengambil');
+        var box = gdEl('gdPengambilHasil');
+        box.innerHTML = '';
+        if (G.pengambil) return;
+        var q = cari.value.trim().toLowerCase();
+        if (!q) return;
+        var hasil = [];
+        Object.keys(S.karyawan || {}).forEach(function (uid) {
+          var k = S.karyawan[uid];
+          if (String(k.nama || '').toLowerCase().indexOf(q) !== -1) hasil.push({ uid: uid, nama: String(k.nama || ''), posisi: k.posisi || '' });
+        });
+        hasil.sort(function (a, b) { return a.nama.toLowerCase() < b.nama.toLowerCase() ? -1 : 1; });
+        if (!hasil.length) { box.innerText = 'Karyawan tidak ditemukan.'; return; }
+        hasil.slice(0, 8).forEach(function (h) {
+          var row = document.createElement('div');
+          row.className = 'cari';
+          var kiri = document.createElement('div');
+          var n = document.createElement('div'); n.innerText = h.nama;
+          var p = document.createElement('small'); p.innerText = h.posisi;
+          kiri.appendChild(n); kiri.appendChild(p);
+          var tag = document.createElement('div'); tag.className = 'tag'; tag.innerText = 'pilih';
+          row.appendChild(kiri); row.appendChild(tag);
+          row.addEventListener('click', function () { gdPilihPengambil(h.uid); });
+          box.appendChild(row);
+        });
+      }
+
+      function gdPilihPengambil(uid) {
+        var k = (S.karyawan || {})[uid];
+        if (!k) return;
+        G.pengambil = { uid: uid, nama: String(k.nama || '') };
+        gdRenderPengambil();
+      }
+
+      function gdRenderProyek() {
+        var sel = gdEl('gdProyek');
+        var lama = sel.value;
+        var daftar = Array.isArray(S.proyek) ? S.proyek : [];
+        sel.innerHTML = '';
+        var o0 = document.createElement('option');
+        o0.value = '';
+        o0.textContent = daftar.length ? '\u2014 Tanpa proyek \u2014' : 'Belum ada data proyek (sinkron dulu)';
+        sel.appendChild(o0);
+        daftar.forEach(function (nama) {
+          var o = document.createElement('option');
+          o.value = nama; o.textContent = nama;
+          sel.appendChild(o);
+        });
+        if (lama && daftar.indexOf(lama) !== -1) sel.value = lama; else sel.value = '';
+      }
+
+      // ====== Barang keluar: pilih barang yang ADA STOKNYA ======
+      function gdBarangAda(q) {
+        q = String(q || '').trim().toLowerCase();
+        return G.barang.filter(function (b) {
+          if (!(Number(b.stok) > 0)) return false;
+          if (q && String(b.nama || '').toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+      }
+
       function gdRenderSelect() {
         var sel = gdEl('gdBarang');
         var lama = sel.value;
+        var q = gdEl('gdCariBarang').value;
+        var daftar = gdBarangAda(q);
         sel.innerHTML = '';
-        if (!G.barang.length) {
-          var opt0 = document.createElement('option');
-          opt0.value = '';
-          opt0.textContent = 'Belum ada barang - tambahkan di tab Stok';
-          sel.appendChild(opt0);
+        if (!daftar.length) {
+          var o = document.createElement('option');
+          o.value = '';
+          o.textContent = !G.barang.length
+            ? 'Belum ada barang - tambahkan di tab Stok'
+            : (q.trim() ? 'Tidak ada barang cocok yang berstok' : 'Semua stok barang habis');
+          sel.appendChild(o);
         } else {
-          G.barang.forEach(function (b) {
+          daftar.forEach(function (b) {
             var o = document.createElement('option');
             o.value = b.id;
             o.textContent = b.nama + ' (' + b.jenis + ') \u00b7 stok ' + gdFmt(b.stok) + ' ' + b.satuan;
             sel.appendChild(o);
           });
-          var masihAda = G.barang.some(function (b) { return b.id === lama; });
-          if (lama && masihAda) sel.value = lama;
+          var masihAda = daftar.some(function (b) { return b.id === lama; });
+          sel.value = masihAda ? lama : daftar[0].id;
         }
         gdRenderInfoBarang();
       }
@@ -14779,9 +14893,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         box.innerHTML = '';
         var b = gdCariBarang(gdEl('gdBarang').value);
         if (!b) {
-          box.appendChild(document.createTextNode('Belum ada barang. Buka tab '));
-          var sb = document.createElement('b'); sb.textContent = 'Stok'; box.appendChild(sb);
-          box.appendChild(document.createTextNode(' untuk menambah barang baru.'));
+          box.textContent = G.barang.length
+            ? 'Barang tanpa stok tidak ditampilkan. Kosongkan pencarian atau tambah stok di tab Stok.'
+            : 'Belum ada barang. Buka tab Stok untuk menambah barang baru.';
           return;
         }
         box.appendChild(document.createTextNode('Stok tersedia: '));
@@ -14795,10 +14909,133 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         }
       }
 
+      function gdRenderKeranjang() {
+        var box = gdEl('gdKeranjang');
+        box.innerHTML = '';
+        if (!G.keranjang.length) {
+          var kos = document.createElement('div');
+          kos.className = 'gd-empty';
+          kos.textContent = 'Keranjang kosong. Pilih barang dan jumlah, lalu tekan Tambah ke keranjang.';
+          box.appendChild(kos);
+        } else {
+          G.keranjang.forEach(function (it, idx) {
+            var b = gdCariBarang(it.barangId);
+            var nama = b ? b.nama : '(barang dihapus)';
+            var satuan = b ? (b.satuan || '') : '';
+            var stok = b ? Number(b.stok) : 0;
+            var row = document.createElement('div'); row.className = 'gditem';
+            var kiri = document.createElement('div');
+            var nm = document.createElement('div'); nm.style.fontWeight = '700'; nm.textContent = nama;
+            var d1 = document.createElement('small');
+            d1.textContent = 'Jumlah ' + gdFmt(it.jumlah) + ' ' + satuan + ' \u00b7 stok tersedia ' + gdFmt(stok) + ' ' + satuan;
+            kiri.appendChild(nm); kiri.appendChild(d1);
+            if (it.jumlah > stok + 0.000001) {
+              var d2 = document.createElement('small');
+              d2.style.color = 'var(--err)';
+              d2.textContent = 'Stok kurang \u2014 barang ini akan dilewati saat disimpan.';
+              kiri.appendChild(d2);
+            }
+            var kanan = document.createElement('div'); kanan.className = 'aksi';
+            var hapus = document.createElement('button');
+            hapus.type = 'button'; hapus.className = 'mini ghost'; hapus.textContent = 'Hapus';
+            hapus.addEventListener('click', function () {
+              G.keranjang.splice(idx, 1);
+              gdRenderKeranjang();
+            });
+            kanan.appendChild(hapus);
+            row.appendChild(kiri); row.appendChild(kanan);
+            box.appendChild(row);
+          });
+        }
+        if (!G.sibuk) {
+          gdEl('gdBtnKeluar').textContent = G.keranjang.length
+            ? 'Catat Barang Keluar (' + G.keranjang.length + ' barang)'
+            : 'Catat Barang Keluar';
+        }
+      }
+
+      function gdTambahKeKeranjang() {
+        var b = gdCariBarang(gdEl('gdBarang').value);
+        if (!b) { toast('err', 'Barang belum dipilih', 'Pilih barang yang masih ada stoknya.', 3000); return; }
+        var jumlah = gdAngka(gdEl('gdJumlah').value);
+        if (!isFinite(jumlah) || !(jumlah > 0)) {
+          toast('err', 'Jumlah belum benar', 'Isi jumlah lebih dari 0.', 3000);
+          try { gdEl('gdJumlah').focus(); } catch (e) {}
+          return;
+        }
+        jumlah = gdBulat(jumlah);
+        var ada = null;
+        G.keranjang.forEach(function (x) { if (x.barangId === b.id) ada = x; });
+        if (ada) ada.jumlah = gdBulat(ada.jumlah + jumlah);
+        else G.keranjang.push({ barangId: b.id, jumlah: jumlah });
+        gdEl('gdJumlah').value = '';
+        gdRenderKeranjang();
+        var lebih = (ada ? ada.jumlah : jumlah) > Number(b.stok) + 0.000001;
+        if (lebih) toast('warn', b.nama, 'Jumlah melebihi stok (' + gdFmt(b.stok) + ' ' + b.satuan + '). Barang ini akan dilewati saat disimpan.', 3500);
+        else toast('ok', b.nama, gdFmt(jumlah) + ' ' + b.satuan + ' ditambahkan ke keranjang.', 1800);
+      }
+
+      // ====== Simpan barang keluar (banyak barang sekaligus) ======
+      function gdKirimKeluar() {
+        if (G.sibuk) return;
+        if (!G.pengambil) {
+          toast('err', 'Pengambil belum dipilih', 'Cari lalu pilih nama karyawan yang mengambil barang.', 3500);
+          try { gdEl('gdCariPengambil').focus(); } catch (e) {}
+          return;
+        }
+        if (!G.keranjang.length) {
+          toast('err', 'Keranjang kosong', 'Tambahkan minimal satu barang yang keluar.', 3000);
+          return;
+        }
+        var items = G.keranjang.map(function (x) { return { barangId: x.barangId, jumlah: x.jumlah }; });
+
+        G.sibuk = true;
+        var btn = gdEl('gdBtnKeluar');
+        gdSibuk(btn, true, 'Menyimpan...');
+        var params = {
+          action: 'webGudangKeluar',
+          uid: 'GDK-' + Date.now() + '-' + Math.floor(Math.random() * 1000000),
+          pengambil: G.pengambil.nama,
+          pengambilUid: G.pengambil.uid,
+          items: JSON.stringify(items),
+          proyek: gdEl('gdProyek').value || '',
+          keterangan: gdEl('gdKet').value.trim(),
+          tanggal: gdEl('gdTanggal').value || gdTglIni()
+        };
+        gdApi(params).then(function (r) {
+          if (!r) throw new Error('Tidak ada jawaban server.');
+          if (r.status !== 'SUKSES') throw new Error(r.pesan || 'Server menolak permintaan.');
+          var hasil = Array.isArray(r.items) ? r.items : null;
+          var suksesIdx = {}, jumlahSukses = 0;
+          for (var i = 0; i < items.length; i++) {
+            var ok = !hasil || (hasil[i] && hasil[i].status === 'SUKSES');
+            if (ok) { suksesIdx[i] = true; jumlahSukses++; }
+          }
+          var sisa = [];
+          G.keranjang.forEach(function (x, idx) { if (!suksesIdx[idx]) sisa.push(x); });
+          G.keranjang = sisa;
+          gdEl('gdJumlah').value = '';
+          if (!G.keranjang.length) gdEl('gdKet').value = '';
+          if (hasil && jumlahSukses < items.length) {
+            toast('warn', 'Sebagian barang tercatat', r.pesan || (jumlahSukses + ' dari ' + items.length + ' barang tercatat.'), 6000);
+          } else {
+            toast('ok', 'Barang keluar tercatat', r.pesan || '', 4000);
+          }
+          gdRenderKeranjang();
+          gdMuat();
+        }).catch(function (e) {
+          toast('err', 'Gagal menyimpan', gdAlasan(e), 5500);
+        }).then(function () {
+          G.sibuk = false;
+          gdSibuk(btn, false);
+          gdRenderKeranjang();
+        });
+      }
+
+      // ====== Pengembalian: dikelompokkan per peminjam ======
       function gdRenderPinjam() {
         var box = gdEl('gdPinjamList');
         box.innerHTML = '';
-        if (G.kembaliId && !gdCariPinjam(G.kembaliId)) gdTutupKembali();
         if (!G.pinjam.length) {
           var kos = document.createElement('div');
           kos.className = 'gd-empty';
@@ -14806,26 +15043,150 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           box.appendChild(kos);
           return;
         }
+        var grup = {}, urutan = [];
         G.pinjam.forEach(function (p) {
-          var row = document.createElement('div'); row.className = 'gditem';
-          var kiri = document.createElement('div');
-          var nm = document.createElement('div'); nm.style.fontWeight = '700'; nm.textContent = p.namaBarang;
-          var d1 = document.createElement('small');
-          d1.textContent = 'Pengambil: ' + (p.pengambil || '-') + ' \u00b7 ' + (p.tanggal || '') +
-            (p.proyek ? ' \u00b7 ' + p.proyek : '');
-          var d2 = document.createElement('small');
-          d2.textContent = 'Sisa pinjam ' + gdFmt(p.sisa) + ' dari ' + gdFmt(p.jumlah) + ' ' + (p.satuan || '');
-          kiri.appendChild(nm); kiri.appendChild(d1); kiri.appendChild(d2);
-          var kanan = document.createElement('div'); kanan.className = 'aksi';
-          var btn = document.createElement('button');
-          btn.type = 'button'; btn.className = 'mini'; btn.textContent = 'Kembalikan';
-          btn.addEventListener('click', function () { gdPilihKembali(p.id); });
-          kanan.appendChild(btn);
-          row.appendChild(kiri); row.appendChild(kanan);
-          box.appendChild(row);
+          var nama = String(p.pengambil || '').trim() || '(Tanpa nama)';
+          if (!grup[nama]) { grup[nama] = []; urutan.push(nama); }
+          grup[nama].push(p);
+        });
+        urutan.sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : (a.toLowerCase() > b.toLowerCase() ? 1 : 0); });
+
+        urutan.forEach(function (nama) {
+          var items = grup[nama].slice().sort(function (a, b) {
+            var x = String(a.tanggal || '') + ' ' + String(a.waktu || '') + ' ' + String(a.namaBarang || '');
+            var y = String(b.tanggal || '') + ' ' + String(b.waktu || '') + ' ' + String(b.namaBarang || '');
+            return x < y ? -1 : (x > y ? 1 : 0);
+          });
+          var g = document.createElement('div');
+          g.className = 'gdgroup';
+          var pemilik = document.createElement('div');
+          pemilik.className = 'gdpemilik';
+          pemilik.textContent = nama;
+          g.appendChild(pemilik);
+          var sub = document.createElement('div');
+          sub.className = 'gdgroup-sub';
+          sub.textContent = items.length + ' barang dipinjam \u00b7 centang yang dikembalikan';
+          g.appendChild(sub);
+
+          var tombolKembali = document.createElement('button');
+          tombolKembali.type = 'button';
+          tombolKembali.className = 'ghost gdbtnkembali';
+          tombolKembali.textContent = 'Kembalikan terpilih';
+
+          function perbaruiTombol() {
+            var n = g.querySelectorAll('.gdRetCek:checked').length;
+            tombolKembali.textContent = n ? 'Kembalikan terpilih (' + n + ' barang)' : 'Kembalikan terpilih';
+          }
+
+          items.forEach(function (p) {
+            var row = document.createElement('div');
+            row.className = 'gdret';
+            row.dataset.id = p.id;
+            var cek = document.createElement('input');
+            cek.type = 'checkbox';
+            cek.className = 'gdRetCek';
+            cek.setAttribute('aria-label', 'Pilih ' + (p.namaBarang || ''));
+            row.appendChild(cek);
+
+            var utama = document.createElement('div');
+            utama.className = 'gdret-utama';
+            var nm = document.createElement('b');
+            nm.textContent = p.namaBarang || '';
+            utama.appendChild(nm);
+            var info = document.createElement('small');
+            info.textContent = 'Sisa pinjam ' + gdFmt(p.sisa) + ' dari ' + gdFmt(p.jumlah) + ' ' + (p.satuan || '') +
+              (p.tanggal ? ' \u00b7 ' + p.tanggal : '') + (p.proyek ? ' \u00b7 ' + p.proyek : '');
+            utama.appendChild(info);
+
+            var ctl = document.createElement('div');
+            ctl.className = 'gdret-ctl';
+            var lbl = document.createElement('span'); lbl.textContent = 'Kembalikan';
+            var inp = document.createElement('input');
+            inp.type = 'text'; inp.inputMode = 'decimal'; inp.className = 'gdRetJumlah';
+            inp.value = gdFmt(p.sisa);
+            inp.setAttribute('aria-label', 'Jumlah dikembalikan ' + (p.namaBarang || ''));
+            var sat = document.createElement('span'); sat.textContent = p.satuan || '';
+            var sel = document.createElement('select');
+            sel.className = 'gdRetKondisi';
+            sel.setAttribute('aria-label', 'Kondisi ' + (p.namaBarang || ''));
+            KONDISI.forEach(function (k) {
+              var o = document.createElement('option');
+              o.value = k;
+              o.textContent = k === 'Hilang' ? 'Hilang (stok tidak bertambah)' : k;
+              sel.appendChild(o);
+            });
+            ctl.appendChild(lbl); ctl.appendChild(inp); ctl.appendChild(sat); ctl.appendChild(sel);
+            utama.appendChild(ctl);
+            row.appendChild(utama);
+
+            cek.addEventListener('change', perbaruiTombol);
+            inp.addEventListener('input', function () {
+              if (inp.value.trim() !== '' && !cek.checked) { cek.checked = true; perbaruiTombol(); }
+            });
+            g.appendChild(row);
+          });
+
+          tombolKembali.addEventListener('click', function () { gdKirimKembaliGrup(g); });
+          g.appendChild(tombolKembali);
+          box.appendChild(g);
         });
       }
 
+      function gdKirimKembaliGrup(grupEl) {
+        if (G.sibuk) return;
+        var baris = grupEl.querySelectorAll('.gdret');
+        var items = [], salah = '';
+        for (var i = 0; i < baris.length; i++) {
+          var cek = baris[i].querySelector('.gdRetCek');
+          if (!cek || !cek.checked) continue;
+          var p = gdCariPinjam(baris[i].dataset.id);
+          if (!p) continue;
+          var jumlah = gdAngka(baris[i].querySelector('.gdRetJumlah').value);
+          if (!isFinite(jumlah) || !(jumlah > 0)) { salah = (p.namaBarang || '') + ': jumlah harus lebih dari 0.'; break; }
+          if (jumlah > Number(p.sisa) + 0.000001) {
+            salah = (p.namaBarang || '') + ': jumlah melebihi sisa pinjaman (' + gdFmt(p.sisa) + ' ' + (p.satuan || '') + ').';
+            break;
+          }
+          var sel = baris[i].querySelector('.gdRetKondisi');
+          items.push({
+            keluarId: p.id,
+            jumlah: gdBulat(jumlah),
+            kondisi: sel ? sel.value : 'Baik'
+          });
+        }
+        if (salah) { toast('err', 'Jumlah belum benar', salah, 4500); return; }
+        if (!items.length) { toast('err', 'Belum ada yang dipilih', 'Centang barang yang akan dikembalikan.', 3500); return; }
+
+        G.sibuk = true;
+        var tombol = grupEl.querySelector('.gdbtnkembali');
+        gdSibuk(tombol, true, 'Menyimpan...');
+        gdApi({
+          action: 'webGudangKembali',
+          uid: 'GDK-' + Date.now() + '-' + Math.floor(Math.random() * 1000000),
+          items: JSON.stringify(items),
+          tanggal: gdTglIni()
+        }).then(function (r) {
+          if (!r) throw new Error('Tidak ada jawaban server.');
+          if (r.status !== 'SUKSES') throw new Error(r.pesan || 'Server menolak permintaan.');
+          var hasil = Array.isArray(r.items) ? r.items : null;
+          var ok = 0;
+          if (hasil) hasil.forEach(function (h) { if (h && h.status === 'SUKSES') ok++; });
+          else ok = items.length;
+          if (hasil && ok < items.length) {
+            toast('warn', 'Sebagian pengembalian tercatat', r.pesan || (ok + ' dari ' + items.length + ' tercatat.'), 6000);
+          } else {
+            toast('ok', 'Pengembalian tercatat', r.pesan || '', 4000);
+          }
+          gdMuat();
+        }).catch(function (e) {
+          toast('err', 'Gagal menyimpan', gdAlasan(e), 5500);
+        }).then(function () {
+          G.sibuk = false;
+          gdSibuk(tombol, false);
+        });
+      }
+
+      // ====== Stok ======
       function gdRenderStok() {
         var box = gdEl('gdStokList');
         box.innerHTML = '';
@@ -14865,6 +15226,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         });
       }
 
+      // ====== Riwayat transaksi ======
       function gdRenderRiwayat() {
         var box = gdEl('gdRiwayatList');
         box.innerHTML = '';
@@ -14909,6 +15271,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
       function gdRenderSemua() {
         gdRenderSelect();
+        gdRenderKeranjang();
         gdRenderPinjam();
         gdRenderStok();
         gdRenderRiwayat();
@@ -14925,31 +15288,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         if (nama === 'kembali' || nama === 'stok' || nama === 'riwayat') {
           if (G.termuat) gdMuat();
         }
-      }
-
-      // ====== Form pengembalian ======
-      function gdPilihKembali(id) {
-        var p = gdCariPinjam(id);
-        if (!p) return;
-        G.kembaliId = id;
-        gdEl('gdKembaliJudul').textContent = 'Kembalikan: ' + p.namaBarang;
-        var info = gdEl('gdKembaliInfo');
-        info.innerHTML = '';
-        info.appendChild(document.createTextNode('Pengambil: ' + (p.pengambil || '-') + ' \u00b7 ' + (p.tanggal || '') + ' \u00b7 Sisa pinjam: '));
-        var b = document.createElement('b');
-        b.textContent = gdFmt(p.sisa) + ' ' + (p.satuan || '');
-        info.appendChild(b);
-        gdEl('gdKembaliJumlah').value = gdFmt(p.sisa);
-        gdEl('gdKembaliKondisi').value = 'Baik';
-        gdEl('gdKembaliKet').value = '';
-        gdEl('gdKembaliTanggal').value = gdTglIni();
-        gdEl('gdKembaliForm').classList.remove('hidden');
-        try { gdEl('gdKembaliForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
-        try { gdEl('gdKembaliJumlah').focus(); } catch (e2) {}
-      }
-      function gdTutupKembali() {
-        G.kembaliId = null;
-        gdEl('gdKembaliForm').classList.add('hidden');
       }
 
       // ====== Form barang (Stok) ======
@@ -15004,80 +15342,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         }
       }
 
-      // ====== Simpan barang keluar ======
-      function gdKirimKeluar() {
-        if (G.sibuk) return;
-        var pengambil = gdEl('gdPengambil').value.trim();
-        var barangId = gdEl('gdBarang').value;
-        var b = gdCariBarang(barangId);
-        var jumlah = gdAngka(gdEl('gdJumlah').value);
-        if (!pengambil) { toast('err', 'Nama pengambil kosong', 'Isi dulu nama orang yang mengambil barang.', 3000); gdEl('gdPengambil').focus(); return; }
-        if (!b) { toast('err', 'Barang belum dipilih', 'Belum ada barang atau barang belum dipilih. Tambahkan di tab Stok.', 3500); return; }
-        if (!isFinite(jumlah) || !(jumlah > 0)) { toast('err', 'Jumlah belum benar', 'Isi jumlah lebih dari 0.', 3000); gdEl('gdJumlah').focus(); return; }
-        if (jumlah > b.stok + 0.000001) { toast('err', 'Stok tidak cukup', b.nama + ' tersisa ' + gdFmt(b.stok) + ' ' + b.satuan + '.', 3500); return; }
-
-        G.sibuk = true;
-        var btn = gdEl('gdBtnKeluar');
-        gdSibuk(btn, true, 'Menyimpan...');
-        gdApi({
-          action: 'webGudangKeluar',
-          uid: 'GDK-' + Date.now() + '-' + Math.floor(Math.random() * 1000000),
-          pengambil: pengambil,
-          barangId: barangId,
-          jumlah: String(jumlah),
-          proyek: gdEl('gdProyek').value.trim(),
-          keterangan: gdEl('gdKet').value.trim(),
-          tanggal: gdEl('gdTanggal').value || gdTglIni()
-        }).then(function (r) {
-          if (!r || r.status !== 'SUKSES') throw new Error((r && r.pesan) || 'Server menolak permintaan.');
-          toast('ok', 'Barang keluar tercatat', (r.pesan || '') + (r.ulang ? ' (transaksi ini sudah pernah tercatat)' : ''), 3500);
-          gdEl('gdJumlah').value = '';
-          gdEl('gdKet').value = '';
-          if (b && typeof r.sisaStok === 'number') b.stok = r.sisaStok;
-          gdRenderSelect();
-          gdRenderStok();
-          gdMuat();
-        }).catch(function (e) {
-          toast('err', 'Gagal menyimpan', gdAlasan(e), 5000);
-        }).then(function () {
-          G.sibuk = false;
-          gdSibuk(btn, false);
-        });
-      }
-
-      // ====== Simpan pengembalian ======
-      function gdKirimKembali() {
-        if (G.sibuk || !G.kembaliId) return;
-        var p = gdCariPinjam(G.kembaliId);
-        if (!p) { gdTutupKembali(); return; }
-        var jumlah = gdAngka(gdEl('gdKembaliJumlah').value);
-        if (!isFinite(jumlah) || !(jumlah > 0)) { toast('err', 'Jumlah belum benar', 'Isi jumlah lebih dari 0.', 3000); gdEl('gdKembaliJumlah').focus(); return; }
-        if (jumlah > p.sisa + 0.000001) { toast('err', 'Melebihi sisa pinjaman', 'Sisa pinjam ' + gdFmt(p.sisa) + ' ' + (p.satuan || '') + '.', 3500); return; }
-
-        G.sibuk = true;
-        var btn = gdEl('gdBtnKirimKembali');
-        gdSibuk(btn, true, 'Menyimpan...');
-        gdApi({
-          action: 'webGudangKembali',
-          uid: 'GDK-' + Date.now() + '-' + Math.floor(Math.random() * 1000000),
-          keluarId: G.kembaliId,
-          jumlah: String(jumlah),
-          kondisi: gdEl('gdKembaliKondisi').value || 'Baik',
-          keterangan: gdEl('gdKembaliKet').value.trim(),
-          tanggal: gdEl('gdKembaliTanggal').value || gdTglIni()
-        }).then(function (r) {
-          if (!r || r.status !== 'SUKSES') throw new Error((r && r.pesan) || 'Server menolak permintaan.');
-          toast('ok', 'Pengembalian tercatat', r.pesan || '', 3500);
-          gdTutupKembali();
-          gdMuat();
-        }).catch(function (e) {
-          toast('err', 'Gagal menyimpan', gdAlasan(e), 5000);
-        }).then(function () {
-          G.sibuk = false;
-          gdSibuk(btn, false);
-        });
-      }
-
       // ====== Simpan barang / tambah stok ======
       function gdSimpanBarang() {
         if (G.sibuk) return;
@@ -15125,18 +15389,27 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       }
 
       // ====== Tombol & event ======
+      gdEl('gdCariPengambil').addEventListener('input', gdRenderCariPengambil);
+      gdEl('gdBtnGantiPengambil').addEventListener('click', function () {
+        G.pengambil = null;
+        gdRenderPengambil();
+        try { gdEl('gdCariPengambil').focus(); } catch (e) {}
+      });
+      gdEl('gdCariBarang').addEventListener('input', gdRenderSelect);
+      gdEl('gdBarang').addEventListener('change', gdRenderInfoBarang);
+      gdEl('gdBtnTambah').addEventListener('click', gdTambahKeKeranjang);
+      gdEl('gdJumlah').addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); gdTambahKeKeranjang(); }
+      });
       gdEl('gdBtnKeluar').addEventListener('click', gdKirimKeluar);
-      gdEl('gdBtnKirimKembali').addEventListener('click', gdKirimKembali);
-      gdEl('gdBtnBatalKembali').addEventListener('click', gdTutupKembali);
+      gdEl('gdBtnMuatPinjam').addEventListener('click', function () { gdMuat(); });
+      gdEl('gdBtnMuatRiwayat').addEventListener('click', function () { gdMuat(); });
       gdEl('gdBtnSimpanBarang').addEventListener('click', gdSimpanBarang);
       gdEl('gdBtnResetBarang').addEventListener('click', function () { gdFormBaru(true); });
       gdEl('gdBtnBaru').addEventListener('click', function () {
         gdFormBaru(true);
         try { gdEl('gdBarangForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
       });
-      gdEl('gdBtnMuatPinjam').addEventListener('click', function () { gdMuat(); });
-      gdEl('gdBtnMuatRiwayat').addEventListener('click', function () { gdMuat(); });
-      gdEl('gdBarang').addEventListener('change', gdRenderInfoBarang);
       Object.keys(TAB).forEach(function (k) {
         var btn = gdEl('gdTab' + k.charAt(0).toUpperCase() + k.slice(1));
         if (btn) btn.addEventListener('click', function () { gdTab(k); });
@@ -15144,8 +15417,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
       function gdJalan() {
         if (!gdEl('gdTanggal').value) gdEl('gdTanggal').value = gdTglIni();
-        if (!gdEl('gdKembaliTanggal').value) gdEl('gdKembaliTanggal').value = gdTglIni();
-        gdTutupKembali();
+        gdRenderProyek();
+        gdRenderPengambil();
         gdTab('keluar');
         gdRenderSemua();
         gdMuat();
