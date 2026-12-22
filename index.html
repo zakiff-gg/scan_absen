@@ -10577,6 +10577,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     #ntLangkah2 .seg + label { margin-top: 14px; }
     #ntJenisSeg button { flex: 1 1 0; }
     #ntItems { margin-top: 4px; }
+    #ntBtnTambahItem { width: 100%; height: 38px; margin-top: 10px; }
     .ntitem { margin-top: 10px; padding: 14px; background: var(--raised); border: 1px solid var(--line); border-radius: 6px; }
     .ntitem-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .ntitem-head b { font-size: 12px; color: var(--soft); font-weight: 500; text-transform: uppercase; letter-spacing: .04em; }
@@ -11156,9 +11157,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             <input type="text" id="ntKet" autocomplete="off" maxlength="300" placeholder="">
             <div class="sec-head" style="margin-top:20px">
               <b>Item pembelian</b>
-              <button id="ntBtnTambahItem" type="button" class="ghost mini">+ Tambah item</button>
             </div>
             <div id="ntItems"></div>
+            <button id="ntBtnTambahItem" type="button" class="ghost mini">+ Tambah item</button>
             <div class="nttotal"><span>Total</span><b id="ntTotal">Rp 0</b></div>
             <div class="row2">
               <button id="ntBtnKembaliFoto" type="button" class="ghost">Kembali</button>
@@ -15803,6 +15804,544 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     })();
     el('menuGudang').addEventListener('click', function () { bukaMenu('gudang'); });
 
+function ntDeteksiTepi(cv) {
+  // Deteksi tepi kertas khusus Nota: multi-ambang (Otsu + relatif latar),
+  // komponen terhubung, pertumbuhan wilayah menembus bayangan, lalu snapping
+  // 4 sisi ke puncak gradien + potong antar garis (subpixel).
+  try {
+    var w0 = cv.width, h0 = cv.height;
+    if (!w0 || !h0) return null;
+    var MAKS = 480;
+    var sk = Math.min(1, MAKS / Math.max(w0, h0));
+    var w = Math.max(48, Math.round(w0 * sk));
+    var h = Math.max(48, Math.round(h0 * sk));
+    var tmp = document.createElement('canvas');
+    tmp.width = w; tmp.height = h;
+    var tx = tmp.getContext('2d', { willReadFrequently: true });
+    tx.drawImage(cv, 0, 0, w, h);
+    var d = tx.getImageData(0, 0, w, h).data;
+    var N = w * h, i, j, k, x, y, t;
+
+    // 1) Luminans + blur ringan (1-2-1 dua arah) untuk meredam noise.
+    var g0 = new Uint8Array(N);
+    for (i = 0, k = 0; i < N; i++, k += 4) g0[i] = (d[k] * 77 + d[k + 1] * 150 + d[k + 2] * 29) >> 8;
+    var b1 = new Uint8Array(N), b2 = new Uint8Array(N);
+    for (y = 0; y < h; y++) {
+      var ro = y * w;
+      for (x = 0; x < w; x++) {
+        var xl = x > 0 ? x - 1 : 0, xr = x < w - 1 ? x + 1 : w - 1;
+        b1[ro + x] = (g0[ro + xl] + 2 * g0[ro + x] + g0[ro + xr] + 2) >> 2;
+      }
+    }
+    for (x = 0; x < w; x++) {
+      for (y = 0; y < h; y++) {
+        var yu = y > 0 ? y - 1 : 0, yd = y < h - 1 ? y + 1 : h - 1;
+        b2[y * w + x] = (b1[yu * w + x] + 2 * b1[y * w + x] + b1[yd * w + x] + 2) >> 2;
+      }
+    }
+
+    // 2) Histogram global + median tepi bingkai (perkiraan latar).
+    var hist = new Uint32Array(256);
+    for (i = 0; i < N; i++) hist[b2[i]]++;
+    function persen(p) {
+      var target = N * p, acc = 0;
+      for (var q = 0; q < 256; q++) { acc += hist[q]; if (acc >= target) return q; }
+      return 255;
+    }
+    var mg = Math.max(2, Math.round(Math.min(w, h) * 0.02));
+    var hb = new Uint32Array(256), nb = 0;
+    for (y = 0; y < h; y++) {
+      var tepiY = y < mg || y >= h - mg;
+      for (x = 0; x < w; x++) {
+        if (!tepiY && x >= mg && x < w - mg) continue;
+        hb[b2[y * w + x]]++; nb++;
+      }
+    }
+    var bg = 128, accB = 0;
+    for (t = 0; t < 256; t++) { accB += hb[t]; if (accB >= nb / 2) { bg = t; break; } }
+    var hi = persen(0.995), lo = persen(0.005);
+    // Otsu pada luminans
+    var sumAll = 0;
+    for (t = 0; t < 256; t++) sumAll += t * hist[t];
+    var tOtsu = 128;
+    (function () {
+      var wB = 0, sumB = 0, varMaks = -1;
+      for (var q = 0; q < 256; q++) {
+        wB += hist[q]; if (!wB) continue;
+        var wF = N - wB; if (!wF) break;
+        sumB += q * hist[q];
+        var mB = sumB / wB, mF = (sumAll - sumB) / wF;
+        var v = wB * wF * (mB - mF) * (mB - mF);
+        if (v > varMaks) { varMaks = v; tOtsu = q; }
+      }
+    })();
+
+    // 3) Sobel pada luminans ter-blur.
+    var gx = new Float32Array(N), gy = new Float32Array(N), gm = new Float32Array(N);
+    for (y = 1; y < h - 1; y++) {
+      for (x = 1; x < w - 1; x++) {
+        k = y * w + x;
+        var tl = b2[k - w - 1], tc = b2[k - w], tr = b2[k - w + 1];
+        var ml = b2[k - 1], mr = b2[k + 1];
+        var bl = b2[k + w - 1], bc = b2[k + w], br = b2[k + w + 1];
+        gx[k] = (tr + 2 * mr + br) - (tl + 2 * ml + bl);
+        gy[k] = (bl + 2 * bc + br) - (tl + 2 * tc + tr);
+        gm[k] = Math.sqrt(gx[k] * gx[k] + gy[k] * gy[k]);
+      }
+    }
+
+    // 4) Sampling gradien bilinear (hindari alokasi per titik).
+    var sgx = 0, sgy = 0, sOk = false;
+    function sampel(px, py) {
+      sOk = false;
+      if (px < 0 || py < 0 || px > w - 1.001 || py > h - 1.001) return;
+      var x0 = px | 0, y0 = py | 0, fx = px - x0, fy = py - y0;
+      var i00 = y0 * w + x0, i10 = i00 + 1, i01 = i00 + w, i11 = i01 + 1;
+      var w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+      sgx = gx[i00] * w00 + gx[i10] * w10 + gx[i01] * w01 + gx[i11] * w11;
+      sgy = gy[i00] * w00 + gy[i10] * w10 + gy[i01] * w01 + gy[i11] * w11;
+      sOk = true;
+    }
+
+    // 5) Pindai satu sisi: cari puncak gradien tegak lurus sisi di sekitar garis.
+    function pindaiSisi(p0, p1, Rpx, minSupport) {
+      var dx = p1.x - p0.x, dy = p1.y - p0.y;
+      var len = Math.sqrt(dx * dx + dy * dy);
+      if (len < 6) return null;
+      var ux = dx / len, uy = dy / len;
+      var nx = -uy, ny = ux;
+      var n = Math.max(24, Math.min(110, Math.round(len / 2.2)));
+      var step = 0.5, jml = Math.max(4, Math.round(2 * Rpx / step));
+      var xs = [], ys = [], vs = [];
+      for (var s = 0; s < n; s++) {
+        var tt = 0.06 + 0.88 * (s / (n - 1));
+        var bx = p0.x + dx * tt, by = p0.y + dy * tt;
+        var best = -1, bestD = 0;
+        for (var q = 0; q <= jml; q++) {
+          var dd = -Rpx + q * step;
+          sampel(bx + nx * dd, by + ny * dd);
+          if (!sOk) continue;
+          var proj = Math.abs(sgx * nx + sgy * ny);
+          if (proj > best) { best = proj; bestD = dd; }
+        }
+        if (best >= 0) {
+          xs.push(bx + nx * bestD); ys.push(by + ny * bestD); vs.push(best);
+        }
+      }
+      var cnt = vs.length;
+      if (cnt < 10) return null;
+      // Ambang adaptif: 65 persen puncak terkuat.
+      var urut = vs.slice().sort(function (a, b) { return b - a; });
+      var acuan = urut[Math.floor((cnt - 1) * 0.35)];
+      var thr = Math.max(6, acuan * 0.45);
+      var idx = [];
+      for (s = 0; s < cnt; s++) if (vs[s] >= thr) idx.push(s);
+      var support = idx.length / n;
+      if (idx.length < Math.max(10, Math.round(n * minSupport))) return null;
+
+      // PCA + 3 putaran buang outlier (teks/tepi lain di dalam pita).
+      var cur = idx;
+      for (var putaran = 0; putaran < 3; putaran++) {
+        var sw = cur.length;
+        if (sw < 8) break;
+        var mx = 0, my = 0;
+        for (i = 0; i < sw; i++) { mx += xs[cur[i]]; my += ys[cur[i]]; }
+        mx /= sw; my /= sw;
+        var sxx = 0, sxy = 0, syy = 0;
+        for (i = 0; i < sw; i++) {
+          var ax = xs[cur[i]] - mx, ay = ys[cur[i]] - my;
+          sxx += ax * ax; sxy += ax * ay; syy += ay * ay;
+        }
+        var ang = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+        var diry0 = Math.sin(ang);
+        var na0 = -diry0, nb0 = Math.cos(ang), nc0 = na0 * mx + nb0 * my;
+        var res2 = [];
+        for (i = 0; i < sw; i++) res2.push(Math.abs(na0 * xs[cur[i]] + nb0 * ys[cur[i]] - nc0));
+        var srt = res2.slice().sort(function (a, b) { return a - b; });
+        var mad = srt[Math.floor(srt.length / 2)] || 0;
+        var batas = Math.max(0.85, mad * 2.6);
+        var baru = [];
+        for (i = 0; i < sw; i++) if (res2[i] <= batas) baru.push(cur[i]);
+        if (baru.length === cur.length || baru.length < 8) {
+          if (baru.length >= 8) cur = baru;
+          break;
+        }
+        cur = baru;
+      }
+      // Hitung ulang PCA dari inlier akhir.
+      var inl = cur, sw2 = inl.length;
+      if (sw2 < Math.max(10, Math.round(n * minSupport))) return null;
+      var fmx = 0, fmy = 0;
+      for (i = 0; i < sw2; i++) { fmx += xs[inl[i]]; fmy += ys[inl[i]]; }
+      fmx /= sw2; fmy /= sw2;
+      var fxx = 0, fxy = 0, fyy = 0;
+      for (i = 0; i < sw2; i++) {
+        var qx = xs[inl[i]] - fmx, qy = ys[inl[i]] - fmy;
+        fxx += qx * qx; fxy += qx * qy; fyy += qy * qy;
+      }
+      var fang = 0.5 * Math.atan2(2 * fxy, fxx - fyy);
+      var fdx = Math.cos(fang), fdy = Math.sin(fang);
+      var fnx = -fdy, fny = fdx;
+      if (fnx * nx + fny * ny < 0) { fnx = -fnx; fny = -fny; fdx = -fdx; fdy = -fdy; }
+      // Sisi tidak boleh berputar jauh dari perkiraan awal.
+      if (Math.abs(fdx * ux + fdy * uy) < 0.93) return null;
+      // Titik tengah garis hasil harus dekat sisi awal.
+      var tengahX = (p0.x + p1.x) / 2, tengahY = (p0.y + p1.y) / 2;
+      var singgung = Math.abs(fnx * tengahX + fny * tengahY - (fnx * fmx + fny * fmy));
+      if (singgung > Rpx * 0.95 + 1) return null;
+      return {
+        ok: true, support: support,
+        mx: fmx, my: fmy, a: fnx, b: fny, c: fnx * fmx + fny * fmy,
+        dirx: fdx, diry: fdy
+      };
+    }
+
+    function potongGaris(l1, l2) {
+      var det = l1.a * l2.b - l2.a * l1.b;
+      if (Math.abs(det) < 0.08) return null;
+      return {
+        x: (l1.c * l2.b - l2.c * l1.b) / det,
+        y: (l1.a * l2.c - l2.a * l1.c) / det
+      };
+    }
+    function cembung(pts) {
+      var tanda = 0;
+      for (var q = 0; q < 4; q++) {
+        var p = pts[q], n = pts[(q + 1) % 4], m = pts[(q + 2) % 4];
+        var cr = (n.x - p.x) * (m.y - n.y) - (n.y - p.y) * (m.x - n.x);
+        if (Math.abs(cr) < 1e-6) return false;
+        var sgn = cr > 0 ? 1 : -1;
+        if (!tanda) tanda = sgn; else if (sgn !== tanda) return false;
+      }
+      return true;
+    }
+    function luasQuad(pts) {
+      var a = 0;
+      for (var q = 0; q < 4; q++) {
+        var p = pts[q], n = pts[(q + 1) % 4];
+        a += p.x * n.y - n.x * p.y;
+      }
+      return Math.abs(a) / 2;
+    }
+    function urutQuad(pts) {
+      var cx = 0, cy = 0, q;
+      for (q = 0; q < 4; q++) { cx += pts[q].x; cy += pts[q].y; }
+      cx /= 4; cy /= 4;
+      pts.sort(function (a, b) { return Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx); });
+      var mi = 0, mv = pts[0].x + pts[0].y;
+      for (q = 1; q < 4; q++) { var v = pts[q].x + pts[q].y; if (v < mv) { mv = v; mi = q; } }
+      var out = [];
+      for (q = 0; q < 4; q++) out.push(pts[(mi + q) % 4]);
+      return out;
+    }
+
+    // Snapping 4 sisi ke tepi gradien lalu potong antar garis.
+    function rapikan(qPx, Rnorm, minSupport) {
+      var Rpx = Math.max(2.5, Rnorm * Math.max(w, h));
+      var garis = [], cocok = 0;
+      for (var s = 0; s < 4; s++) {
+        var p0 = qPx[s], p1 = qPx[(s + 1) % 4];
+        var f = pindaiSisi(p0, p1, Rpx, minSupport);
+        if (f) {
+          garis.push(f); cocok++;
+        } else {
+          var dx = p1.x - p0.x, dy = p1.y - p0.y;
+          var len = Math.sqrt(dx * dx + dy * dy) || 1;
+          var na = -dy / len, nb = dx / len;
+          garis.push({ a: na, b: nb, c: na * p0.x + nb * p0.y });
+        }
+      }
+      if (cocok < 2) return qPx;
+      var baru = [];
+      for (var c = 0; c < 4; c++) {
+        var pt = potongGaris(garis[(c + 3) % 4], garis[c]);
+        if (!pt || !isFinite(pt.x) || !isFinite(pt.y)) return qPx;
+        if (pt.x < -w * 0.08 || pt.x > w * 1.08 || pt.y < -h * 0.08 || pt.y > h * 1.08) return qPx;
+        baru.push(pt);
+      }
+      if (!cembung(baru)) return qPx;
+      var lamaL = luasQuad(qPx), baruL = luasQuad(baru);
+      if (baruL < lamaL * 0.70 || baruL > lamaL * 1.35) return qPx;
+      for (var z = 0; z < 4; z++) {
+        var sh = Math.sqrt(Math.pow(baru[z].x - qPx[z].x, 2) + Math.pow(baru[z].y - qPx[z].y, 2));
+        if (sh > Math.max(4, Rpx * 2.6)) return qPx;
+      }
+      return urutQuad(baru);
+    }
+
+    // Dukung tepi akhir: fraksi sampel yang punya puncak gradien kuat dan
+    // posisinya tepat di garis sisi (bukan teks di dalam kertas).
+    function sokongQuad(qPx) {
+      var Rpx = Math.max(2.2, 0.011 * Math.max(w, h));
+      var total = 0, jum = 0;
+      for (var s = 0; s < 4; s++) {
+        var p0 = qPx[s], p1 = qPx[(s + 1) % 4];
+        var dx = p1.x - p0.x, dy = p1.y - p0.y;
+        var len = Math.sqrt(dx * dx + dy * dy);
+        if (len < 6) { total++; continue; }
+        var uy = dy / len, nx = -uy, ny = dx / len;
+        var n = Math.max(24, Math.min(100, Math.round(len / 2.2)));
+        var step = 0.5, jml = Math.max(4, Math.round(2 * Rpx / step));
+        var vs = [], ds = [];
+        for (var s2 = 0; s2 < n; s2++) {
+          var tt = 0.06 + 0.88 * (s2 / (n - 1));
+          var bx = p0.x + dx * tt, by = p0.y + dy * tt;
+          var best = -1, bestD = 0;
+          for (var q = 0; q <= jml; q++) {
+            var dd = -Rpx + q * step;
+            sampel(bx + nx * dd, by + ny * dd);
+            if (!sOk) continue;
+            var proj = Math.abs(sgx * nx + sgy * ny);
+            if (proj > best) { best = proj; bestD = dd; }
+          }
+          if (best >= 0) { vs.push(best); ds.push(bestD); }
+        }
+        if (vs.length < 10) { total++; continue; }
+        var urut = vs.slice().sort(function (a, b) { return b - a; });
+        var acuan = urut[Math.floor((vs.length - 1) * 0.35)];
+        var thr = Math.max(6, (hi - lo) * 0.06, acuan * 0.30);
+        var tol = Math.max(1.8, Rpx * 0.45);
+        var kena = 0;
+        for (var vi = 0; vi < vs.length; vi++) {
+          if (vs[vi] >= thr && Math.abs(ds[vi]) <= tol) kena++;
+        }
+        total += kena / n; jum++;
+      }
+      return jum ? total / jum : 0;
+    }
+
+    function bentukValid(qPx) {
+      if (!cembung(qPx)) return false;
+      var sisi = [], q;
+      for (q = 0; q < 4; q++) {
+        var a = qPx[q], b = qPx[(q + 1) % 4];
+        var ls = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+        if (ls < Math.min(w, h) * 0.06) return false;
+        sisi.push(ls);
+      }
+      var mn = Math.min.apply(null, sisi), mx = Math.max.apply(null, sisi);
+      if (mx / mn > 9) return false;
+      for (q = 0; q < 4; q++) {
+        var p = qPx[q], n = qPx[(q + 1) % 4], m = qPx[(q + 2) % 4];
+        var ax = p.x - n.x, ay = p.y - n.y, bx2 = m.x - n.x, by2 = m.y - n.y;
+        var cs = (ax * bx2 + ay * by2) / ((Math.sqrt(ax * ax + ay * ay) * Math.sqrt(bx2 * bx2 + by2 * by2)) || 1);
+        if (cs < -0.82 || cs > 0.86) return false; // sudut < ~35 atau > ~145 derajat
+      }
+      return true;
+    }
+
+    // 6) Cari komponen untuk satu ambang & satu polaritas.
+    var tTumbuh = Math.max(4, Math.min(12, Math.round((hi - lo) * 0.05)));
+    var semua = [];
+    function cariAmbang(thr, gelap) {
+      var lab = new Int32Array(N), stack = new Int32Array(N);
+      var minArea = Math.max(90, N * 0.022);
+      for (var yy = 0; yy < h; yy++) {
+        for (var xx = 0; xx < w; xx++) {
+          var id0 = yy * w + xx;
+          if (lab[id0]) continue;
+          var v0 = b2[id0];
+          if (gelap ? (v0 >= thr) : (v0 <= thr)) continue;
+          var label = 1, sp = 0;
+          stack[sp++] = id0; lab[id0] = label;
+          var area = 0, teB = false;
+          var minS = 1e9, maxS = -1e9, minD = 1e9, maxD = -1e9;
+          var pTL = null, pBR = null, pTR = null, pBL = null;
+          while (sp) {
+            var qid = stack[--sp];
+            var qy = (qid / w) | 0, qx = qid - qy * w;
+            area++;
+            if (qx === 0 || qy === 0 || qx === w - 1 || qy === h - 1) teB = true;
+            var s = qx + qy;
+            if (s < minS) { minS = s; pTL = { x: qx, y: qy }; }
+            if (s > maxS) { maxS = s; pBR = { x: qx, y: qy }; }
+            var dd = qx - qy;
+            if (dd > maxD) { maxD = dd; pTR = { x: qx, y: qy }; }
+            if (dd < minD) { minD = dd; pBL = { x: qx, y: qy }; }
+            if (qx > 0) { var n1 = qid - 1; if (!lab[n1] && (gelap ? b2[n1] < thr : b2[n1] > thr)) { lab[n1] = label; stack[sp++] = n1; } }
+            if (qx < w - 1) { var n2 = qid + 1; if (!lab[n2] && (gelap ? b2[n2] < thr : b2[n2] > thr)) { lab[n2] = label; stack[sp++] = n2; } }
+            if (qy > 0) { var n3 = qid - w; if (!lab[n3] && (gelap ? b2[n3] < thr : b2[n3] > thr)) { lab[n3] = label; stack[sp++] = n3; } }
+            if (qy < h - 1) { var n4 = qid + w; if (!lab[n4] && (gelap ? b2[n4] < thr : b2[n4] > thr)) { lab[n4] = label; stack[sp++] = n4; } }
+          }
+          if (area < minArea) continue;
+          if (!pTL || !pTR || !pBR || !pBL) continue;
+          var qc = urutQuad([pTL, pTR, pBR, pBL]);
+          if (!bentukValid(qc)) continue;
+          var luasL = luasQuad(qc);
+          if (luasL < N * 0.022 || luasL > N * 1.08) continue;
+          // Biji pertumbuhan: piksel foreground tenang terdekat dari pusat komponen.
+          var ccx = (qc[0].x + qc[1].x + qc[2].x + qc[3].x) / 4;
+          var ccy = (qc[0].y + qc[1].y + qc[2].y + qc[3].y) / 4;
+          var bx0 = Math.max(0, Math.round(ccx) - 34), bx1 = Math.min(w - 1, Math.round(ccx) + 34);
+          var by0 = Math.max(0, Math.round(ccy) - 34), by1 = Math.min(h - 1, Math.round(ccy) + 34);
+          var seedX = pTL.x, seedY = pTL.y, bestD = 1e9;
+          for (var sy2 = by0; sy2 <= by1; sy2++) {
+            for (var sx2 = bx0; sx2 <= bx1; sx2++) {
+              var idx2 = sy2 * w + sx2;
+              if (gelap ? (b2[idx2] >= thr) : (b2[idx2] <= thr)) continue;
+              if (gm[idx2] > tTumbuh) continue;
+              var ddx = sx2 - ccx, ddy = sy2 - ccy, dd2 = ddx * ddx + ddy * ddy;
+              if (dd2 < bestD) { bestD = dd2; seedX = sx2; seedY = sy2; }
+            }
+          }
+          semua.push({ q: qc, area: area / N, luas: luasL / N, teB: teB, seed: { x: seedX, y: seedY } });
+        }
+      }
+    }
+
+    var tumMark = new Int32Array(N), tumStack = new Int32Array(N), tumGen = 0;
+    function tumbuhDari(x0, y0, T) {
+      var mulai = y0 * w + x0;
+      if (mulai < 0 || mulai >= N) return null;
+      var gen = ++tumGen;
+      if (gen > 2000000000) { tumMark = new Int32Array(N); tumGen = 1; gen = 1; }
+      var mark = tumMark, stack = tumStack;
+      var sp = 1; stack[0] = mulai; mark[mulai] = gen;
+      var area = 0, teB = false;
+      var minS = 1e9, maxS = -1e9, minD = 1e9, maxD = -1e9;
+      var pTL = null, pBR = null, pTR = null, pBL = null;
+      var Td = Math.max(4, T * 0.5);
+      while (sp) {
+        var qid = stack[--sp];
+        var qy = (qid / w) | 0, qx = qid - qy * w;
+        area++;
+        if (qx === 0 || qy === 0 || qx === w - 1 || qy === h - 1) teB = true;
+        if (teB && area > N * 0.35) return { area: area / N, teB: true, q: null }; // bocor ke latar
+        var s = qx + qy;
+        if (s < minS) { minS = s; pTL = { x: qx, y: qy }; }
+        if (s > maxS) { maxS = s; pBR = { x: qx, y: qy }; }
+        var dd = qx - qy;
+        if (dd > maxD) { maxD = dd; pTR = { x: qx, y: qy }; }
+        if (dd < minD) { minD = dd; pBL = { x: qx, y: qy }; }
+        if (gm[qid] > T) continue;
+        var vq = b2[qid];
+        if (qx > 0) { var n1 = qid - 1; if (mark[n1] !== gen && gm[n1] <= T && Math.abs(b2[n1] - vq) <= Td) { mark[n1] = gen; stack[sp++] = n1; } }
+        if (qx < w - 1) { var n2 = qid + 1; if (mark[n2] !== gen && gm[n2] <= T && Math.abs(b2[n2] - vq) <= Td) { mark[n2] = gen; stack[sp++] = n2; } }
+        if (qy > 0) { var n3 = qid - w; if (mark[n3] !== gen && gm[n3] <= T && Math.abs(b2[n3] - vq) <= Td) { mark[n3] = gen; stack[sp++] = n3; } }
+        if (qy < h - 1) { var n4 = qid + w; if (mark[n4] !== gen && gm[n4] <= T && Math.abs(b2[n4] - vq) <= Td) { mark[n4] = gen; stack[sp++] = n4; } }
+      }
+      if (!pTL || !pTR || !pBR || !pBL) return null;
+      if (teB || area < Math.max(90, N * 0.022)) return { area: area / N, teB: teB, q: null };
+      return { area: area / N, teB: false, q: urutQuad([pTL, pTR, pBR, pBL]) };
+    }
+
+    function nilai(qPx, teB, luasN) {
+      var sok = sokongQuad(qPx);
+      var borderF = teB ? (luasN > 0.82 ? 1 : 0.62) : 1;
+      var areaF = 0.42 + 0.58 * Math.min(1, luasN / 0.28);
+      return sok * sok * areaF * borderF;
+    }
+
+    var bestQ = null, bestSkor = 0, bestSok = 0;
+    function jalankanDaftar(daftarT, gelap) {
+      semua = [];
+      for (var z = 0; z < daftarT.length; z++) cariAmbang(daftarT[z], gelap);
+      if (!semua.length) return;
+      semua.sort(function (a, b) {
+        var ha = Math.sqrt(a.luas) * (a.teB ? 0.4 : 1);
+        var hb = Math.sqrt(b.luas) * (b.teB ? 0.4 : 1);
+        return hb - ha;
+      });
+      // Kandidat tambahan: tumbuhkan wilayah dari biji komponen menembus gradien
+      // pencahayaan lembut (bayangan), berhenti di tepi kertas yang tajam.
+      if (!gelap) {
+        var biji = [], dasar = semua.slice();
+        for (var bi = 0; bi < dasar.length && biji.length < 3; bi++) {
+          var bc = dasar[bi];
+          if (bc.teB || !bc.seed) continue;
+          var sx = bc.seed.x, sy = bc.seed.y, dekat = false;
+          for (var bj = 0; bj < biji.length; bj++) {
+            if (Math.abs(biji[bj].x - sx) + Math.abs(biji[bj].y - sy) < Math.max(w, h) * 0.06) { dekat = true; break; }
+          }
+          if (dekat) continue;
+          biji.push({ x: sx, y: sy });
+          var tumbuh = tumbuhDari(sx, sy, tTumbuh);
+          if (tumbuh && !tumbuh.teB && tumbuh.q && bentukValid(tumbuh.q)) {
+            var luasT = luasQuad(tumbuh.q) / N;
+            if (luasT >= 0.022 && luasT <= 1.08) {
+              semua.push({ q: tumbuh.q, luas: luasT, teB: false, tumbuh: true });
+            }
+          }
+        }
+        semua.sort(function (a, b) {
+          if (!!a.tumbuh !== !!b.tumbuh) return a.tumbuh ? -1 : 1;
+          var ha = Math.sqrt(a.luas) * (a.teB ? 0.4 : 1);
+          var hb = Math.sqrt(b.luas) * (b.teB ? 0.4 : 1);
+          return hb - ha;
+        });
+      }
+      // Buang duplikat antar-ambang, rapikan maksimal 5 kandidat teratas.
+      var dipakai = [];
+      for (var c = 0; c < semua.length && dipakai.length < 5; c++) {
+        var cand = semua[c];
+        var dupe = false;
+        for (var dz = 0; dz < dipakai.length; dz++) {
+          var dc = dipakai[dz];
+          var dd = 0;
+          for (var q = 0; q < 4; q++) {
+            dd = Math.max(dd, Math.sqrt(Math.pow(cand.q[q].x - dc.q[q].x, 2) + Math.pow(cand.q[q].y - dc.q[q].y, 2)));
+          }
+          if (dd < Math.max(4, 0.018 * Math.max(w, h))) { dupe = true; break; }
+        }
+        if (dupe) continue;
+        dipakai.push(cand);
+      }
+      for (var i2 = 0; i2 < dipakai.length; i2++) {
+        var cd = dipakai[i2];
+        var qa = rapikan(cd.q, 0.0115, 0.40);
+        qa = rapikan(qa, 0.0055, 0.45);
+        if (!bentukValid(qa)) continue;
+        var luasN = luasQuad(qa) / N;
+        if (luasN < 0.022 || luasN > 1.08) continue;
+        var skor = nilai(qa, cd.teB, luasN);
+        if (skor > bestSkor) {
+          bestSkor = skor;
+          bestQ = qa;
+          bestSok = sokongQuad(qa);
+        }
+      }
+    }
+
+    var daftar = [];
+    function tambahT(tv) {
+      tv = Math.round(tv);
+      if (tv < 6) tv = 6;
+      if (tv > 249) tv = 249;
+      for (var z = 0; z < daftar.length; z++) if (Math.abs(daftar[z] - tv) < 5) return;
+      daftar.push(tv);
+    }
+    tambahT(tOtsu);
+    if (hi - bg >= 5) {
+      tambahT(bg + (hi - bg) * 0.24);
+      tambahT(bg + (hi - bg) * 0.52);
+    }
+    jalankanDaftar(daftar, false);
+
+    // Cadangan: kertas lebih gelap dari latar.
+    if ((!bestQ || bestSkor < 0.42) && bg - lo >= 8) {
+      var daftarG = [];
+      function tambahG(tv) {
+        tv = Math.round(tv);
+        if (tv < 6) tv = 6;
+        if (tv > 249) tv = 249;
+        for (var z = 0; z < daftarG.length; z++) if (Math.abs(daftarG[z] - tv) < 5) return;
+        daftarG.push(tv);
+      }
+      tambahG(bg - (bg - lo) * 0.24);
+      tambahG(bg - (bg - lo) * 0.52);
+      jalankanDaftar(daftarG, true);
+    }
+
+    if (!bestQ) return null;
+    if (bestSok < 0.38 && bestSkor < 0.16) return null;
+    return bestQ.map(function (pt) {
+      return { x: Math.min(1, Math.max(0, pt.x / w)), y: Math.min(1, Math.max(0, pt.y / h)) };
+    });
+  } catch (e) {
+    return null;
+  }
+}
+
     // ---------- Operasional / Nota Pembelian (backend: Nota.gs, Spreadsheet "NOTA PEMBELIAN SSP") ----------
     var ntModul = (function () {
       var NT_KUNCI = 'notaSSP_v1';
@@ -16323,7 +16862,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
       function ntSetSumber(c, q) {
         N.srcCv = c;
-        var qd = dokDeteksiTepi(c);
+        var qd = ntDeteksiTepi(c);
         N.quad = qd || (q && q.length === 4 ? q.map(function (p) { return { x: p.x, y: p.y }; }) : dokPenuh());
         N.rot = 0; N.filter = 'warna';
         ntTandaiFilter();
@@ -16481,7 +17020,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           var q = null;
           try {
             kecil.getContext('2d', { willReadFrequently: true }).drawImage(v, 0, 0, lw, lh);
-            q = dokDeteksiTepi(kecil);
+            q = ntDeteksiTepi(kecil);
           } catch (e) { q = null; }
           var stabil = 0;
           if (q && dokLuasQuad(q) >= 0.10) {
@@ -17145,7 +17684,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         nt('ntEdBatal').addEventListener('click', function () { ntEditorTutup(); });
         nt('ntEdDeteksi').addEventListener('click', function () {
           if (!N.ed) return;
-          var q = dokDeteksiTepi(N.ed.cv);
+          var q = ntDeteksiTepi(N.ed.cv);
           if (!q) { toast('warn', 'Tepi tidak terdeteksi', 'Geser titik sudut secara manual.', 2600); return; }
           N.ed.q = q.map(function (p) { return { x: p.x, y: p.y }; });
           ntEditorGambar();
