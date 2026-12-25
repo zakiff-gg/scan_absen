@@ -18370,8 +18370,8 @@ function ntDeteksiTepi(cv) {
 
         // E. Catatan + tanda tangan
         var tt = r.tandaTangan || {};
-        var tk = tt.kiri || { label: 'Dibuat oleh,', nama: 'Saudagar', jabatan: 'Admin Proyek' };
-        var tn = tt.kanan || { label: 'Mengetahui,', nama: '( ______________________ )', jabatan: 'Direktur' };
+        var tk = tt.kiri || { label: 'Dibuat oleh,', nama: 'Fahmi Zakky', jabatan: 'Admin Proyek' };
+        var tn = tt.kanan || { label: 'Mengetahui,', nama: 'Samsul Khayat', jabatan: 'Direktur' };
         h += '<h3 class="lp-sec">E. Catatan</h3><ol class="lp-note">';
         (r.catatan || []).forEach(function (c) { h += '<li>' + lpEsc(c) + '</li>'; });
         h += '</ol>';
