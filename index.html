@@ -10635,6 +10635,108 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     #ntEditor .hd span { color: var(--soft); font-size: 12px; }
     #ntEdCanvas { cursor: crosshair; touch-action: none; }
     #ntEditBanner.hidden, .ntlama.hidden, .ntbusy.hidden { display: none; }
+
+    /* ================= LAPORAN ================= */
+    #menuUtama { gap: 3px; }
+    #lpTab { flex-wrap: wrap; }
+    #lpTab button { flex: 1 1 0; margin: 0; height: 36px; padding: 0 6px; font-size: 13px; }
+    #lpStatus { margin-top: 10px; word-break: break-word; }
+    .lp-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .lp-grid2 .full { grid-column: 1 / -1; }
+    .lp-grid2 label { margin-bottom: 4px; font-size: 13px; }
+    .lp-grid2 input, .lp-grid2 select { padding: 10px 12px; font-size: 14px; }
+    .lp-quick { display: flex; gap: 6px; margin-top: 8px; }
+    .lp-quick button { flex: 1 1 0; width: auto; height: 32px; margin: 0; padding: 0 6px; font-size: 12px; border-radius: 6px; }
+    .lp-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .lp-acts button { flex: 1 1 110px; width: auto; height: 36px; margin: 0; padding: 0 10px; font-size: 13px; }
+    .lp-sub2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--soft); margin-top: 16px; }
+    .lp-blk { margin-top: 16px; }
+    .lp-blk h3 { font-size: 13.5px; font-weight: 600; margin: 0; letter-spacing: -.1px; }
+    .lp-h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 15px; font-weight: 600; letter-spacing: -.2px; margin: 0; }
+    .lp-h3 .no { color: var(--faint); font-weight: 500; margin-right: 5px; }
+    .lp-h3 .lp-amt { font-size: 13px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .lp-rep-head { text-align: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .lp-rep-title { font-size: 19px; font-weight: 700; letter-spacing: .3px; line-height: 1.2; }
+    .lp-rep-sub { color: var(--soft); font-size: 12px; line-height: 1.5; margin-top: 3px; }
+    .lp-rep-sub b { color: var(--ink); font-weight: 600; }
+    .lp-kpi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .lp-kpi .k { background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 10px 11px; min-width: 0; }
+    .lp-kpi .k.full { grid-column: 1 / -1; }
+    .lp-kpi .k .t { font-size: 10px; font-weight: 600; letter-spacing: .04em; color: var(--soft); line-height: 1.3; }
+    .lp-kpi .k .v { font-size: clamp(13px, 4.1vw, 17px); font-weight: 600; letter-spacing: -.4px; margin-top: 3px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .lp-kpi .k .s { font-size: 11px; color: var(--soft); margin-top: 2px; line-height: 1.35; }
+    .lp-kpi .k.utama { background: var(--btn-bg); border-color: var(--btn-border); color: var(--btn-fg); }
+    .lp-kpi .k.utama .t, .lp-kpi .k.utama .s { color: inherit; opacity: .78; }
+    .lp-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .lp-row:last-child { border-bottom: none; }
+    .lp-row .l { flex: 1; min-width: 0; word-break: break-word; line-height: 1.4; }
+    .lp-row .l small { display: block; color: var(--soft); font-size: 11.5px; margin-top: 2px; line-height: 1.4; }
+    .lp-row .r { white-space: nowrap; text-align: right; line-height: 1.4; font-variant-numeric: tabular-nums; }
+    .lp-row .r small { display: block; color: var(--soft); font-size: 11px; margin-top: 1px; }
+    .lp-row.b { font-weight: 600; }
+    .lp-row.tot { font-weight: 600; background: var(--sunken); border-top: 1px solid var(--line2); border-bottom: none; border-radius: 0 0 4px 4px; padding: 9px 8px; margin-top: 2px; }
+    .lp-tblwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 6px; }
+    table.lp-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .lp-tbl th { text-align: left; font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--soft); padding: 7px 5px; border-bottom: 1px solid var(--line2); line-height: 1.3; vertical-align: bottom; }
+    .lp-tbl td { padding: 7px 5px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.4; word-break: break-word; }
+    .lp-tbl td.r, .lp-tbl th.r { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .lp-tbl td small { display: block; color: var(--soft); font-size: 10.5px; margin-top: 1px; }
+    .lp-tbl tr.tot td { font-weight: 600; background: var(--sunken); border-top: 1px solid var(--line2); border-bottom: none; }
+    .lp-tbl td.nm { font-weight: 500; }
+    .lp-tv { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-top: 8px; background: var(--raised); }
+    .lp-tv .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+    .lp-tv .top b { font-size: 13px; font-weight: 600; line-height: 1.35; word-break: break-word; }
+    .lp-tv .top > span { font-size: 12px; color: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .lp-tv .lp-row { font-size: 12.5px; padding: 5px 0; }
+    .lp-tv .meta { font-size: 11.5px; color: var(--soft); margin-top: 6px; line-height: 1.45; word-break: break-word; }
+    .lp-badge { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 9999px; border: 1px solid var(--line2); color: var(--soft); white-space: nowrap; line-height: 1.35; }
+    .lp-badge.ok { color: var(--ok); border-color: var(--okline); background: var(--okbg); }
+    .lp-badge.warn { color: var(--warn); border-color: rgba(154,103,0,.35); }
+    .lp-callout { margin-top: 12px; padding: 10px 12px; background: var(--sunken); border: 1px solid var(--line); border-radius: 6px; font-size: 12.5px; line-height: 1.5; }
+    .lp-note { font-size: 12px; color: var(--soft); line-height: 1.55; margin: 6px 0 0; }
+    ol.lp-note, ul.lp-note { padding-left: 18px; }
+    ol.lp-note li, ul.lp-note li { margin-top: 3px; }
+    .lp-empty { color: var(--soft); font-size: 12.5px; padding: 10px 0 2px; }
+    .lp-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; text-align: center; font-size: 12px; }
+    .lp-sign .nm { margin-top: 40px; font-weight: 600; text-decoration: underline; }
+    .lp-sign .jab { color: var(--soft); font-size: 11.5px; margin-top: 2px; }
+    .lp-tkhead { margin-top: 10px; padding: 10px 12px; background: var(--sunken); border: 1px solid var(--line); border-radius: 6px; }
+    .lp-tkhead b { display: block; font-size: 14px; font-weight: 600; letter-spacing: -.2px; line-height: 1.35; }
+    .lp-tkhead small { display: block; color: var(--soft); font-size: 11.5px; margin-top: 2px; }
+    .lp-term { margin-top: 8px; padding: 10px 12px; background: var(--raised); border: 1px solid var(--line); border-radius: 6px; }
+    .lp-term .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .lp-term .hd b { font-size: 11px; font-weight: 600; color: var(--soft); text-transform: uppercase; letter-spacing: .04em; }
+    .lp-term .hd button { width: auto; height: 28px; margin: 0; padding: 0 10px; font-size: 11.5px; border-radius: 6px; }
+    .lp-term label { font-size: 11.5px; margin: 8px 0 3px; color: var(--soft); }
+    .lp-term input { padding: 8px 10px; font-size: 13px; }
+    .lp-term .lp-grid2 { margin-top: 0; gap: 0 8px; }
+    .lp-acts-row { display: flex; gap: 6px; justify-content: flex-end; margin-top: 5px; }
+    .lp-acts-row button { width: auto; height: 28px; margin: 0; padding: 0 9px; font-size: 11.5px; border-radius: 6px; }
+    details.lp-det { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+    details.lp-det summary { cursor: pointer; font-size: 12.5px; font-weight: 500; color: var(--soft); padding: 2px 0; }
+    #lpProyekPilih:disabled { opacity: .7; }
+    #lpFormBaru { width: auto; height: 30px; margin: 0; padding: 0 10px; font-size: 12px; border-radius: 6px; }
+    #lpTerminJumlah { margin: 0; font-size: 12px; }
+
+    @media print {
+      html, body { background: #fff !important; color: #000 !important; }
+      body { max-width: none; padding: 0; }
+      body > *:not(#app) { display: none !important; }
+      #app { display: block !important; }
+      #app > *:not(#halLaporan) { display: none !important; }
+      #halLaporan .lp-noprint, #halLaporan .lp-actions-row { display: none !important; }
+      #halLaporan .card { background: #fff !important; color: #000 !important; border-color: #cfcfcf !important; box-shadow: none !important; padding: 14px; margin-bottom: 12px; break-inside: avoid; page-break-inside: avoid; }
+      #halLaporan .lp-kpi .k { background: #fff !important; color: #000 !important; border-color: #c4c4c4 !important; }
+      #halLaporan .lp-kpi .k.utama { background: #171717 !important; color: #fff !important; border-color: #171717 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #halLaporan .lp-tv, #halLaporan .lp-term, #halLaporan .lp-tkhead { background: #fff !important; border-color: #cfcfcf !important; }
+      #halLaporan .lp-tbl tr.tot td, #halLaporan .lp-row.tot, #halLaporan .lp-callout { background: #f2f2f2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #halLaporan .lp-tbl td, #halLaporan .lp-tbl th { border-color: #cfcfcf !important; color: #000 !important; }
+      #halLaporan .lp-rep-sub, #halLaporan .lp-note, #halLaporan .lp-row .l small, #halLaporan .lp-row .r small, #halLaporan .lp-tbl td small, #halLaporan .lp-tv .meta, #halLaporan .lp-sign .jab { color: #444 !important; }
+      #halLaporan .lp-rep-sub b { color: #000 !important; }
+      #halLaporan .lp-badge { border-color: #999 !important; color: #000 !important; background: #fff !important; }
+      #halLaporan .lp-tblwrap { overflow: visible !important; }
+      @page { margin: 12mm; }
+    }
   </style>
 </head>
 <body>
@@ -10681,6 +10783,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       <button id="menuScan">Scan Berkas</button>
       <button id="menuGudang">Pergudangan</button>
       <button id="menuOperasional">Operasional</button>
+      <button id="menuLaporan">Laporan</button>
     </div>
 
     <div id="halAbsen">
@@ -11297,6 +11400,101 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         <button id="dokPdfTutup" class="mini">Tutup</button>
       </div>
       <div style="padding:0 12px 12px"><iframe id="dokPdfFrame" allow="fullscreen"></iframe></div>
+    </div>
+
+    <!-- ================= LAPORAN ================= -->
+    <div id="halLaporan" class="hidden">
+      <div class="card lp-noprint">
+        <div class="seg" id="lpTab">
+          <button id="lpTabPeriode" type="button" class="on">Periode</button>
+          <button id="lpTabProject" type="button">Project</button>
+        </div>
+        <div id="lpStatus" class="hint"></div>
+      </div>
+
+      <div id="lpPanelPeriode">
+        <div class="card lp-noprint">
+          <div class="lp-grid2">
+            <div><label for="lpDari">Dari</label><input type="date" id="lpDari"></div>
+            <div><label for="lpSampai">Sampai</label><input type="date" id="lpSampai"></div>
+          </div>
+          <div class="lp-quick">
+            <button id="lpQuickHari" type="button" class="ghost">Hari ini</button>
+            <button id="lpQuickBulanIni" type="button" class="ghost">Bulan ini</button>
+            <button id="lpQuickBulanLalu" type="button" class="ghost">Bulan lalu</button>
+          </div>
+          <div class="lp-acts">
+            <button id="lpBtnTampilPeriode" type="button">Tampilkan</button>
+          </div>
+          <div class="lp-acts">
+            <button id="lpPeriodeCetak" type="button" class="ghost">Cetak / Simpan PDF</button>
+            <button id="lpPeriodeCsv" type="button" class="ghost">Unduh CSV</button>
+          </div>
+        </div>
+        <div id="lpPeriodeHasil"></div>
+      </div>
+
+      <div id="lpPanelProject" class="hidden">
+        <div class="card lp-noprint">
+          <label for="lpProyekPilih">Proyek</label>
+          <select id="lpProyekPilih"></select>
+          <div class="lp-acts">
+            <button id="lpBtnTampilProject" type="button">Tampilkan</button>
+          </div>
+          <div class="lp-acts">
+            <button id="lpProyekCetak" type="button" class="ghost">Cetak / Simpan PDF</button>
+            <button id="lpProyekCsv" type="button" class="ghost">Unduh CSV</button>
+          </div>
+        </div>
+
+        <div id="lpProjectHasil"></div>
+
+        <div id="lpProjectFormWrap" class="lp-noprint hidden">
+          <div class="card">
+            <div class="lp-h3"><span>Data Proyek</span><button id="lpFormBaru" type="button" class="ghost">Proyek baru</button></div>
+            <div class="lp-grid2" style="margin-top:10px">
+              <div class="full"><label for="lpPName">Nama Proyek</label><input type="text" id="lpPName" maxlength="100" autocomplete="off"></div>
+              <div><label for="lpPKlien">Klien</label><input type="text" id="lpPKlien" maxlength="120" autocomplete="off"></div>
+              <div><label for="lpPNoKontrak">No. Kontrak / PO</label><input type="text" id="lpPNoKontrak" maxlength="120" autocomplete="off"></div>
+              <div class="full"><label for="lpPLokasi">Lokasi Proyek</label><input type="text" id="lpPLokasi" maxlength="160" autocomplete="off"></div>
+              <div class="full"><label for="lpPNilai">Nilai Kontrak (DPP)</label><input type="text" id="lpPNilai" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+              <div><label for="lpPProgress">Progress fisik (%)</label><input type="text" id="lpPProgress" inputmode="decimal" autocomplete="off"></div>
+              <div><label for="lpPPosisi">Posisi Data</label><input type="date" id="lpPPosisi"></div>
+              <div><label for="lpPRetensi">Retensi (%)</label><input type="text" id="lpPRetensi" inputmode="decimal" autocomplete="off"></div>
+              <div><label for="lpPPpn">PPN (%)</label><input type="text" id="lpPPpn" inputmode="decimal" autocomplete="off"></div>
+              <div><label for="lpPPh">PPh (%)</label><input type="text" id="lpPPh" inputmode="decimal" autocomplete="off"></div>
+              <div><label for="lpPMakanHk">Uang makan / hari kerja</label><input type="text" id="lpPMakanHk" inputmode="numeric" autocomplete="off"></div>
+              <div class="full"><label for="lpPMakanAbs">Uang makan / hari absensi</label><input type="text" id="lpPMakanAbs" inputmode="numeric" autocomplete="off"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="lp-h3"><span>Termin &amp; Invoice</span><span id="lpTerminJumlah" class="hint"></span></div>
+            <div id="lpTerminList"></div>
+            <button id="lpBtnTambahTermin" type="button" class="ghost" style="width:100%;margin-top:10px">Tambah termin</button>
+            <div class="lp-acts">
+              <button id="lpBtnSimpanProyek" type="button">Simpan Data Proyek</button>
+            </div>
+            <div id="lpSimpanStatus" class="hint"></div>
+          </div>
+
+          <div class="card" id="lpPglCard">
+            <div class="lp-h3"><span id="lpPglJudul">Pengeluaran Manual</span></div>
+            <div class="lp-grid2" style="margin-top:8px">
+              <div><label for="lpPglTanggal">Tanggal</label><input type="date" id="lpPglTanggal"></div>
+              <div><label for="lpPglJumlah">Jumlah</label><input type="text" id="lpPglJumlah" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+              <div class="full"><label for="lpPglKategori">Kategori</label><select id="lpPglKategori"></select></div>
+              <div class="full"><label for="lpPglUraian">Uraian</label><input type="text" id="lpPglUraian" maxlength="200" autocomplete="off"></div>
+              <div><label for="lpPglStatus">Status bayar</label><input type="text" id="lpPglStatus" maxlength="30" value="Lunas" autocomplete="off"></div>
+            </div>
+            <div class="lp-acts">
+              <button id="lpBtnSimpanPgl" type="button">Simpan Pengeluaran</button>
+              <button id="lpBtnBatalPgl" type="button" class="ghost">Batal</button>
+            </div>
+            <div id="lpPglStatusTeks" class="hint"></div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <button id="btnKeluar" class="ghost">Keluar</button>
@@ -12197,19 +12395,21 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       location.reload();
     });
 
-    // ---------- Menu Absensi / Pengajuan Bon / Scan Berkas / Pergudangan / Operasional ----------
+    // ---------- Menu Absensi / Pengajuan Bon / Scan Berkas / Pergudangan / Operasional / Laporan ----------
     function bukaMenu(m) {
-      var bon = m === 'bon', dokMenu = m === 'dok', gudang = m === 'gudang', nota = m === 'nota';
+      var bon = m === 'bon', dokMenu = m === 'dok', gudang = m === 'gudang', nota = m === 'nota', laporan = m === 'laporan';
       el('menuBon').classList.toggle('on', bon);
       el('menuScan').classList.toggle('on', dokMenu);
       el('menuGudang').classList.toggle('on', gudang);
       el('menuOperasional').classList.toggle('on', nota);
-      el('menuAbsen').classList.toggle('on', !bon && !dokMenu && !gudang && !nota);
+      el('menuLaporan').classList.toggle('on', laporan);
+      el('menuAbsen').classList.toggle('on', !bon && !dokMenu && !gudang && !nota && !laporan);
       el('halBon').classList.toggle('hidden', !bon);
-      el('halAbsen').classList.toggle('hidden', bon || dokMenu || gudang || nota);
+      el('halAbsen').classList.toggle('hidden', bon || dokMenu || gudang || nota || laporan);
       el('halDok').classList.toggle('hidden', !dokMenu);
       el('halGudang').classList.toggle('hidden', !gudang);
       el('halNota').classList.toggle('hidden', !nota);
+      el('halLaporan').classList.toggle('hidden', !laporan);
       if (!dokMenu) {
         dokTutupKamera();
         el('dokPreview').classList.remove('show');
@@ -12218,6 +12418,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         el('dokPdfFrame').src = 'about:blank';
       }
       if (!nota && typeof ntModul === 'object' && ntModul.tutup) ntModul.tutup();
+      if (!laporan && typeof lpModul === 'object' && lpModul.tutup) lpModul.tutup();
       if (bon) { stopKamera(); renderBonCari(); renderBonLog(); sinkron(); el('bonCari').focus(); }
       if (dokMenu) {
         stopKamera();
@@ -12234,6 +12435,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       if (nota) {
         stopKamera();
         if (typeof ntModul === 'object' && ntModul.jalan) ntModul.jalan();
+      }
+      if (laporan) {
+        stopKamera();
+        if (typeof lpModul === 'object' && lpModul.jalan) lpModul.jalan();
       }
     }
     el('menuAbsen').addEventListener('click', function () { bukaMenu('absen'); });
@@ -17744,6 +17949,999 @@ function ntDeteksiTepi(cv) {
       return { jalan: ntJalan, tutup: ntTutup, adaBelum: ntAdaBelum };
     })();
     el('menuOperasional').addEventListener('click', function () { bukaMenu('nota'); });
+
+    // ---------- Modul Laporan (Periode & Project) ----------
+    var lpModul = (function () {
+      var LP_KATEGORI_MANUAL = ['Material', 'Lain-lain', 'Operasional Lapangan', 'Sewa Alat & Kendaraan', 'Mobilisasi & Transportasi', 'Administrasi & Perizinan', 'Upah Tenaga Kerja'];
+      var LP_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      var LP_BULAN_P = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      var L = {
+        siap: false, tab: 'periode', sibukSimpan: false, sibukPgl: false,
+        seqPeriode: 0, seqProject: 0, projectDimuat: false,
+        periode: null, project: null, daftarProyek: [], proyekDipilih: '',
+        formNama: '', termin: [], pglEditId: ''
+      };
+
+      function lp(id) { return document.getElementById(id); }
+      function lpEsc(s) {
+        return String(s === null || s === undefined ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function lpRp(n) {
+        n = Number(n); if (!isFinite(n)) n = 0;
+        var neg = n < 0; n = Math.abs(n);
+        var s = String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return (neg ? '-Rp ' : 'Rp ') + s;
+      }
+      function lpRpNb(n) { return lpRp(n).replace(/ /g, '&nbsp;'); }
+      function lpNum(n, maks) {
+        n = Number(n); if (!isFinite(n)) n = 0;
+        var d = maks === undefined ? 2 : maks;
+        var s = n.toFixed(d);
+        if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+        if (s === '-0') s = '0';
+        var p = s.split('.');
+        p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return p.length > 1 ? p[0] + ',' + p[1] : p[0];
+      }
+      function lpPct(x) {
+        x = Number(x); if (!isFinite(x)) x = 0;
+        return (x * 100).toFixed(2).replace('.', ',') + '%';
+      }
+      function lpPctPorsi(x) {
+        x = Number(x); if (!isFinite(x)) x = 0;
+        return lpNum(x * 100, 2) + '%';
+      }
+      function lpYmd(d) {
+        var p = function (n) { return (n < 10 ? '0' : '') + n; };
+        return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+      }
+      function lpTglPendek(ymd) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd || ''))) return '';
+        var th = Number(ymd.slice(0, 4)), bl = Number(ymd.slice(5, 7)), tg = Number(ymd.slice(8, 10));
+        if (bl < 1 || bl > 12) return String(ymd);
+        return tg + ' ' + LP_BULAN[bl - 1] + ' ' + th;
+      }
+      function lpTglPendekNoYear(ymd) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd || ''))) return '';
+        var bl = Number(ymd.slice(5, 7)), tg = Number(ymd.slice(8, 10));
+        if (bl < 1 || bl > 12) return String(ymd);
+        return tg + ' ' + LP_BULAN[bl - 1];
+      }
+      function lpSetVal(id, v) { lp(id).value = (v === null || v === undefined) ? '' : String(v); }
+      function lpNumInput(n) { n = Number(n); return isFinite(n) ? String(n) : ''; }
+      function lpRowHtml(l, r, cls) {
+        return '<div class="lp-row' + (cls ? ' ' + cls : '') + '"><div class="l">' + l + '</div><div class="r">' + r + '</div></div>';
+      }
+
+      // ---------- API ----------
+      function lpPesanErr(e) {
+        var m = (e && e.message) ? String(e.message) : String(e || '');
+        if (/PIN ditolak/i.test(m)) return 'PIN salah atau sudah diganti.';
+        if (/jaringan|waktu habis|Failed to fetch|NetworkError|Load failed|FetchError|network|jawaban server/i.test(m)) {
+          return 'Tidak bisa terhubung ke server. Periksa koneksi internet lalu coba lagi.';
+        }
+        return m || 'Terjadi kesalahan.';
+      }
+      function lpApi(body, timeout) {
+        var b = {};
+        for (var k in body) { if (Object.prototype.hasOwnProperty.call(body, k)) b[k] = body[k]; }
+        b.pin = S.pin;
+        var ms = timeout || 90000;
+        return dokPostJson(b, ms).catch(function () {
+          return dokBatas(dokPostForm(b), ms);
+        }).then(function (r) {
+          if (r && r.kode === 'PIN') { pinDitolak(); throw new Error('PIN ditolak'); }
+          return r;
+        });
+      }
+      function lpStatus(teks) { lp('lpStatus').innerText = teks || ''; }
+
+      // ---------- CSV ----------
+      function lpCsvCell(v) {
+        var s = String(v === null || v === undefined ? '' : v);
+        if (/[";\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      }
+      function lpCsv(rows) {
+        return rows.map(function (r) { return r.map(lpCsvCell).join(';'); }).join('\r\n') + '\r\n';
+      }
+      function lpCsvNum(n) { n = Number(n); if (!isFinite(n)) n = 0; return String(Math.round(n * 100) / 100); }
+      function lpCsvPersen(x) { x = Number(x); if (!isFinite(x)) x = 0; return (x * 100).toFixed(2).replace('.', ',') + '%'; }
+      function lpUnduhCsv(nama, teks) {
+        try {
+          var blob = new Blob(['\ufeff' + teks], { type: 'text/csv;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = nama;
+          document.body.appendChild(a); a.click();
+          setTimeout(function () {
+            try { document.body.removeChild(a); } catch (e) {}
+            try { URL.revokeObjectURL(url); } catch (e2) {}
+          }, 600);
+        } catch (e) { toast('err', 'Gagal mengunduh CSV', lpPesanErr(e), 3500); }
+      }
+
+      // ================= LAPORAN PERIODE =================
+      function lpSetPeriode(dari, sampai) { lpSetVal('lpDari', dari); lpSetVal('lpSampai', sampai); }
+      function lpDefaultPeriode() {
+        var now = new Date();
+        lpSetPeriode(lpYmd(new Date(now.getFullYear(), now.getMonth(), 1)), lpYmd(new Date(now.getFullYear(), now.getMonth() + 1, 0)));
+      }
+      function lpQuick(which) {
+        var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+        if (which === 'hari') {
+          var t = lpYmd(now); lpSetPeriode(t, t);
+        } else if (which === 'ini') {
+          lpSetPeriode(lpYmd(new Date(y, m, 1)), lpYmd(new Date(y, m + 1, 0)));
+        } else {
+          lpSetPeriode(lpYmd(new Date(y, m - 1, 1)), lpYmd(new Date(y, m, 0)));
+        }
+        lpMuatPeriode();
+      }
+      function lpMuatPeriode() {
+        var dari = lp('lpDari').value, sampai = lp('lpSampai').value;
+        if (!dari || !sampai) {
+          lpStatus('Tanggal Dari dan Sampai wajib diisi.');
+          toast('err', 'Tanggal belum lengkap', '', 2500); return;
+        }
+        if (dari > sampai) {
+          lpStatus('Tanggal Dari tidak boleh setelah tanggal Sampai.');
+          toast('err', 'Tanggal tidak valid', 'Dari setelah Sampai.', 2500); return;
+        }
+        var seq = ++L.seqPeriode;
+        lpStatus('Memuat laporan periode...');
+        lpApi({ action: 'webLaporanPeriode', dari: dari, sampai: sampai }, 120000).then(function (r) {
+          if (seq !== L.seqPeriode) return;
+          if (!r || r.status !== 'SUKSES') {
+            lpStatus((r && r.pesan) || 'Gagal memuat laporan periode.');
+            toast('err', 'Laporan gagal', (r && r.pesan) || '', 4000);
+            return;
+          }
+          L.periode = r;
+          lpRenderPeriode(r);
+          lpStatus('');
+        }).catch(function (e) {
+          if (seq !== L.seqPeriode) return;
+          var msg = lpPesanErr(e);
+          lpStatus(msg);
+          toast('err', 'Laporan gagal', msg, 4000);
+        });
+      }
+      function lpRenderPeriode(r) {
+        var rg = r.ringkasan || {}, ab = r.absensi || { perKaryawan: [], detail: [] };
+        var h = '<div class="card">';
+        h += '<div class="lp-h3"><span>Ringkasan Periode</span><span class="lp-amt">' + lpEsc(lpTglPendek(r.dari)) + ' - ' + lpEsc(lpTglPendek(r.sampai)) + '</span></div>';
+        h += '<div class="lp-kpi">';
+        h += '<div class="k"><div class="t">HARI KERJA</div><div class="v">' + lpNum(rg.hariKerja, 2) + ' hari</div><div class="s">' + lpNum(rg.jumlahKaryawan, 0) + ' karyawan &middot; ' + lpNum(rg.jumlahScan, 0) + ' scan</div></div>';
+        h += '<div class="k"><div class="t">JAM LEMBUR</div><div class="v">' + lpNum(rg.jamLembur, 3) + ' jam</div><div class="s">Upah lembur ' + lpRp(rg.upahLembur) + '</div></div>';
+        h += '<div class="k full utama"><div class="t">TOTAL UPAH KOTOR</div><div class="v">' + lpRpNb(rg.upahKotor) + '</div><div class="s">Harian ' + lpRp(rg.upahHarian) + ' &middot; Lembur ' + lpRp(rg.upahLembur) + '</div></div>';
+        h += '<div class="k"><div class="t">TOTAL BON</div><div class="v">' + lpRpNb(rg.totalBon) + '</div><div class="s">Bon cair di periode</div></div>';
+        h += '<div class="k"><div class="t">TOTAL UPAH BERSIH</div><div class="v">' + lpRpNb(rg.upahBersih) + '</div><div class="s">Upah kotor - bon</div></div>';
+        h += '</div></div>';
+
+        h += '<div class="card"><div class="lp-h3"><span><span class="no">1.</span>Absensi</span><span class="lp-amt">' + lpRp(rg.upahKotor) + '</span></div>';
+        if (!ab.perKaryawan.length) {
+          h += '<div class="lp-empty">Tidak ada data absensi pada periode ini.</div>';
+        } else {
+          ab.perKaryawan.forEach(function (k) {
+            h += lpRowHtml(
+              '<b>' + lpEsc(k.nama) + '</b><small>' + lpNum(k.hariMasuk, 2) + ' hari &middot; lembur ' + lpNum(k.jamLembur, 3) + ' jam &middot; ' + lpNum(k.scan, 0) + ' scan</small><small>Upah ' + lpRp(k.upahKotor) + ' &middot; Bon ' + lpRp(k.bon) + '</small>',
+              '<b>' + lpRp(k.upahBersih) + '</b><small>upah bersih</small>'
+            );
+          });
+          h += lpRowHtml('<b>Total ' + lpNum(ab.perKaryawan.length, 0) + ' karyawan</b>', '<b>' + lpRp(rg.upahBersih) + '</b>', 'tot');
+          if (ab.detail.length) {
+            h += '<details class="lp-det"><summary>Detail harian (' + lpNum(ab.detail.length, 0) + ')</summary>';
+            ab.detail.forEach(function (d) {
+              var ket = [];
+              if (d.jam) ket.push(d.jam);
+              if (d.jenis) ket.push(d.jenis);
+              if (d.proyek) ket.push(d.proyek);
+              if (d.keterangan) ket.push(d.keterangan);
+              h += lpRowHtml(
+                '<b>' + lpEsc(lpTglPendekNoYear(d.tanggal)) + '</b> &middot; ' + lpEsc(d.nama) + '<small>' + lpEsc(ket.join(' \u00b7 ')) + '</small>',
+                d.jamLembur ? '+' + lpNum(d.jamLembur, 3) + ' jam' : ''
+              );
+            });
+            h += '</details>';
+          }
+        }
+        h += '</div>';
+
+        h += '<div class="card"><div class="lp-h3"><span><span class="no">6.</span>Upah per Project</span></div>';
+        var upp = r.upahPerProyek || [];
+        if (!upp.length) {
+          h += '<div class="lp-empty">Belum ada upah pada periode ini.</div>';
+        } else {
+          upp.forEach(function (p) {
+            h += lpRowHtml(
+              '<b>' + lpEsc(p.proyek) + '</b><small>' + lpNum(p.hari, 2) + ' hari &middot; lembur ' + lpNum(p.jamLembur, 3) + ' jam &middot; ' + lpNum(p.jumlahPekerja, 0) + ' pekerja</small><small>Harian ' + lpRp(p.upahHarian) + ' &middot; Lembur ' + lpRp(p.upahLembur) + '</small>',
+              '<b>' + lpRp(p.total) + '</b>'
+            );
+          });
+          h += lpRowHtml('<b>Total upah per project</b>', '<b>' + lpRp(rg.upahKotor) + '</b>', 'tot');
+        }
+        h += '</div>';
+
+        var kt = r.pengeluaranKantor || { total: 0, jumlah: 0, daftar: [] };
+        h += '<div class="card"><div class="lp-h3"><span><span class="no">7.</span>Pengeluaran Kantor</span><span class="lp-amt">' + lpRp(kt.total) + '</span></div>';
+        if (r.notaTersedia === false) {
+          h += '<div class="lp-empty">Spreadsheet Nota belum terhubung.</div>';
+        } else if (!kt.daftar.length) {
+          h += '<div class="lp-empty">Tidak ada pengeluaran kantor pada periode ini.</div>';
+        } else {
+          kt.daftar.forEach(function (x) {
+            var meta = [lpTglPendek(x.tanggal), x.id, x.toko].filter(function (s) { return !!s; }).join(' \u00b7 ');
+            h += lpRowHtml('<b>' + lpEsc(x.kategori || 'Lain-lain') + '</b><small>' + lpEsc(meta) + '</small><small>' + lpEsc(x.uraian || '') + '</small>', '<b>' + lpRp(x.jumlah) + '</b>');
+          });
+          h += lpRowHtml('<b>Total (' + lpNum(kt.jumlah, 0) + ' nota)</b>', '<b>' + lpRp(kt.total) + '</b>', 'tot');
+        }
+        h += '</div>';
+
+        var pp = r.pengeluaranProyek || { total: 0, jumlah: 0, perProyek: [], daftar: [] };
+        h += '<div class="card"><div class="lp-h3"><span><span class="no">8.</span>Pengeluaran Project</span><span class="lp-amt">' + lpRp(pp.total) + '</span></div>';
+        if (r.notaTersedia === false) {
+          h += '<div class="lp-empty">Spreadsheet Nota belum terhubung.</div>';
+        } else if (!pp.daftar.length) {
+          h += '<div class="lp-empty">Tidak ada pengeluaran proyek pada periode ini.</div>';
+        } else {
+          if ((pp.perProyek || []).length) {
+            h += '<div class="lp-sub2">Per Project</div>';
+            pp.perProyek.forEach(function (x) {
+              h += lpRowHtml('<b>' + lpEsc(x.proyek) + '</b><small>' + lpNum(x.jumlah, 0) + ' nota</small>', '<b>' + lpRp(x.total) + '</b>');
+            });
+          }
+          h += '<div class="lp-sub2">Rincian Nota</div>';
+          pp.daftar.forEach(function (x) {
+            var meta = [lpTglPendek(x.tanggal), x.proyek, x.toko].filter(function (s) { return !!s; }).join(' \u00b7 ');
+            h += lpRowHtml('<b>' + lpEsc(x.kategori || 'Lain-lain') + '</b><small>' + lpEsc(meta) + '</small><small>' + lpEsc(x.uraian || '') + '</small>', '<b>' + lpRp(x.jumlah) + '</b>');
+          });
+          h += lpRowHtml('<b>Total (' + lpNum(pp.jumlah, 0) + ' nota)</b>', '<b>' + lpRp(pp.total) + '</b>', 'tot');
+        }
+        h += '</div>';
+
+        lp('lpPeriodeHasil').innerHTML = h;
+      }
+      function lpCsvPeriode(r) {
+        var rows = [], rg = r.ringkasan || {}, ab = r.absensi || { perKaryawan: [], detail: [] };
+        rows.push(['LAPORAN PERIODE SSP']);
+        rows.push(['Dari', r.dari, 'Sampai', r.sampai]);
+        rows.push([]);
+        rows.push(['RINGKASAN']);
+        rows.push(['Hari kerja', lpCsvNum(rg.hariKerja)]);
+        rows.push(['Jam lembur', lpCsvNum(rg.jamLembur)]);
+        rows.push(['Jumlah karyawan', lpCsvNum(rg.jumlahKaryawan)]);
+        rows.push(['Jumlah scan', lpCsvNum(rg.jumlahScan)]);
+        rows.push(['Upah harian', lpCsvNum(rg.upahHarian)]);
+        rows.push(['Upah lembur', lpCsvNum(rg.upahLembur)]);
+        rows.push(['Total upah kotor', lpCsvNum(rg.upahKotor)]);
+        rows.push(['Total bon', lpCsvNum(rg.totalBon)]);
+        rows.push(['Total upah bersih', lpCsvNum(rg.upahBersih)]);
+        rows.push(['Pengeluaran kantor', lpCsvNum((r.pengeluaranKantor || {}).total)]);
+        rows.push(['Pengeluaran proyek', lpCsvNum((r.pengeluaranProyek || {}).total)]);
+        rows.push([]);
+        rows.push(['ABSENSI PER KARYAWAN']);
+        rows.push(['Nama', 'UID', 'Hari masuk', 'Scan', 'Jam lembur', 'Upah harian', 'Upah lembur', 'Upah kotor', 'Bon', 'Upah bersih']);
+        ab.perKaryawan.forEach(function (k) {
+          rows.push([k.nama, k.uid, lpCsvNum(k.hariMasuk), lpCsvNum(k.scan), lpCsvNum(k.jamLembur), lpCsvNum(k.upahHarian), lpCsvNum(k.upahLembur), lpCsvNum(k.upahKotor), lpCsvNum(k.bon), lpCsvNum(k.upahBersih)]);
+        });
+        rows.push([]);
+        rows.push(['DETAIL HARIAN']);
+        rows.push(['Tanggal', 'Nama', 'Jam', 'Jenis', 'Proyek', 'Keterangan', 'Jam lembur']);
+        ab.detail.forEach(function (d) { rows.push([d.tanggal, d.nama, d.jam, d.jenis, d.proyek, d.keterangan, lpCsvNum(d.jamLembur)]); });
+        rows.push([]);
+        rows.push(['UPAH PER PROJECT']);
+        rows.push(['Proyek', 'Hari', 'Jam lembur', 'Jumlah pekerja', 'Upah harian', 'Upah lembur', 'Total']);
+        (r.upahPerProyek || []).forEach(function (p) {
+          rows.push([p.proyek, lpCsvNum(p.hari), lpCsvNum(p.jamLembur), lpCsvNum(p.jumlahPekerja), lpCsvNum(p.upahHarian), lpCsvNum(p.upahLembur), lpCsvNum(p.total)]);
+        });
+        rows.push([]);
+        rows.push(['PENGELUARAN KANTOR']);
+        rows.push(['Tanggal', 'ID', 'Kategori', 'Uraian', 'Toko', 'Jumlah']);
+        ((r.pengeluaranKantor || {}).daftar || []).forEach(function (x) { rows.push([x.tanggal, x.id, x.kategori, x.uraian, x.toko, lpCsvNum(x.jumlah)]); });
+        rows.push([]);
+        rows.push(['PENGELUARAN PROJECT']);
+        rows.push(['Tanggal', 'ID', 'Proyek', 'Kategori', 'Uraian', 'Toko', 'Jumlah']);
+        ((r.pengeluaranProyek || {}).daftar || []).forEach(function (x) { rows.push([x.tanggal, x.id, x.proyek, x.kategori, x.uraian, x.toko, lpCsvNum(x.jumlah)]); });
+        return lpCsv(rows);
+      }
+      function lpCetakPeriode() {
+        if (!L.periode) { toast('warn', 'Belum ada laporan', '', 2500); return; }
+        window.print();
+      }
+      function lpCsvPeriodeKlik() {
+        if (!L.periode) { toast('warn', 'Belum ada laporan', '', 2500); return; }
+        lpUnduhCsv('Laporan-Periode-' + L.periode.dari + '_sd_' + L.periode.sampai + '.csv', lpCsvPeriode(L.periode));
+        toast('ok', 'CSV diunduh', 'Laporan periode ' + lpEsc(L.periode.dari) + ' s.d. ' + lpEsc(L.periode.sampai), 2500);
+      }
+
+      // ================= LAPORAN PROJECT =================
+      function lpRingkasanCard(r) {
+        var rg = r.ringkasan || {}, pr = r.proyek || {};
+        var h = '<div class="card">';
+        h += '<div class="lp-rep-head">';
+        h += '<div class="lp-rep-title">' + lpEsc(rg.judul || 'LAPORAN KEUANGAN PROYEK') + '</div>';
+        h += '<div class="lp-rep-sub">Proyek <b>' + lpEsc(pr.nama) + '</b> &middot; Klien ' + lpEsc(pr.klien || '-') + ' &middot; Progress ' + lpNum(pr.progress, 2) + '%</div>';
+        h += '<div class="lp-rep-sub">' + lpEsc(rg.perusahaan || 'PT Sirla Sirli Puteri (PT SSP)') + ' &middot; PO ' + lpEsc(pr.noKontrak || '-') + '</div>';
+        h += '<div class="lp-rep-sub">Lokasi ' + lpEsc(pr.lokasi || '-') + ' &middot; Data per ' + lpEsc(rg.posisiDataTeks || lpTglPendek(pr.posisiData)) + '</div>';
+        h += '</div>';
+        h += '<div class="lp-kpi">';
+        (rg.kpi || []).forEach(function (k) {
+          h += '<div class="k"><div class="t">' + lpEsc(k.judul) + '</div><div class="v">' + lpRpNb(k.nilai) + '</div><div class="s">' + lpEsc(k.sub) + '</div></div>';
+        });
+        h += '</div>';
+        h += '<div class="lp-blk"><h3>Informasi Proyek</h3>';
+        (rg.informasiProyek || []).forEach(function (x) {
+          h += lpRowHtml(lpEsc(x.label), x.tipe === 'rp' ? lpRp(x.nilai) : lpEsc(x.nilai));
+        });
+        h += '</div>';
+        h += '<div class="lp-blk"><h3>Uang Masuk &amp; Tagihan</h3>';
+        (rg.uangMasuk || []).forEach(function (x) {
+          h += lpRowHtml(lpEsc(x.label), lpRp(x.nilai), x.tebal ? 'b' : '');
+        });
+        h += '</div>';
+        h += '<div class="lp-blk"><h3>Laba Rugi</h3>';
+        (rg.labaRugi || []).forEach(function (x) {
+          h += lpRowHtml(lpEsc(x.label), x.tipe === 'persen' ? lpPct(x.nilai) : lpRp(x.nilai), x.tebal ? 'b' : '');
+        });
+        h += '</div>';
+        if (rg.posisiKas) h += '<div class="lp-callout">' + lpEsc(rg.posisiKas) + '</div>';
+        if ((rg.catatan || []).length) {
+          h += '<div class="lp-blk"><h3>Catatan Penting</h3><ol class="lp-note">';
+          rg.catatan.forEach(function (c) { h += '<li>' + lpEsc(c) + '</li>'; });
+          h += '</ol></div>';
+        }
+        h += '<div class="lp-sign"><div><div>Dibuat oleh,</div><div class="nm">' + lpEsc(rg.dibuatOleh || '') + '</div></div>' +
+             '<div><div>Disetujui oleh,</div><div class="nm">' + lpEsc(rg.disetujuiOleh || '') + '</div>' +
+             (rg.jabatan ? '<div class="jab">' + lpEsc(rg.jabatan) + '</div>' : '') + '</div></div>';
+        h += '</div>';
+        return h;
+      }
+      function lpRincianCard(r) {
+        var rb = r.rincianBiaya || { kategori: [], total: 0, perBulan: [], totalBulan: 0, totalTransaksi: 0 };
+        var h = '<div class="card">';
+        h += '<div class="lp-h3"><span><span class="no">2.</span>Rincian Biaya</span><span class="lp-amt">' + lpRp(rb.total) + '</span></div>';
+        h += '<div class="lp-sub2">A. Biaya per Kategori</div>';
+        if (!(rb.kategori || []).length) {
+          h += '<div class="lp-empty">Belum ada biaya tercatat.</div>';
+        } else {
+          h += '<div class="lp-tblwrap"><table class="lp-tbl"><thead><tr><th>No</th><th>Kategori Biaya</th><th class="r">%</th><th class="r">Jumlah</th></tr></thead><tbody>';
+          rb.kategori.forEach(function (x) {
+            h += '<tr><td>' + x.no + '</td><td><b>' + lpEsc(x.kategori) + '</b>' + (x.keterangan ? '<small>' + lpEsc(x.keterangan) + '</small>' : '') + '</td><td class="r">' + lpPct(x.porsi) + '</td><td class="r">' + lpRp(x.jumlah) + '</td></tr>';
+          });
+          h += '<tr class="tot"><td colspan="3">TOTAL BIAYA PROYEK</td><td class="r">' + lpRp(rb.total) + '</td></tr>';
+          h += '</tbody></table></div>';
+        }
+        h += '<div class="lp-sub2">C. Biaya per Bulan</div>';
+        if (!(rb.perBulan || []).length) {
+          h += '<div class="lp-empty">Belum ada pengeluaran (Nota/manual).</div>';
+        } else {
+          h += '<div class="lp-tblwrap"><table class="lp-tbl"><thead><tr><th>No</th><th>Bulan</th><th class="r">Transaksi</th><th class="r">Jumlah</th></tr></thead><tbody>';
+          rb.perBulan.forEach(function (x) {
+            h += '<tr><td>' + x.no + '</td><td class="nm">' + lpEsc(x.bulan) + '</td><td class="r">' + lpNum(x.jumlahTransaksi, 0) + '</td><td class="r">' + lpRp(x.total) + '</td></tr>';
+          });
+          h += '<tr class="tot"><td colspan="2">TOTAL</td><td class="r">' + lpNum(rb.totalTransaksi, 0) + '</td><td class="r">' + lpRp(rb.totalBulan) + '</td></tr>';
+          h += '</tbody></table></div>';
+        }
+        h += '</div>';
+        return h;
+      }
+      function lpTerminCard(r) {
+        var tp = r.terminPembayaran || { daftar: [], total: {}, status: [], statusTotal: {}, penjelasan: [], retensi: {} };
+        var pr = r.proyek || {};
+        var ppn = Number(pr.ppn); if (!isFinite(ppn)) ppn = 0;
+        var pph = Number(pr.pph); if (!isFinite(pph)) pph = 0;
+        var h = '<div class="card">';
+        h += '<div class="lp-h3"><span><span class="no">3.</span>Termin &amp; Pembayaran</span><span class="lp-amt">' + lpRp((tp.statusTotal || {}).harusDibayar) + '</span></div>';
+        h += '<div class="lp-sub2">A. Rincian Tagihan per Termin</div>';
+        if (!(tp.daftar || []).length) {
+          h += '<div class="lp-empty">Belum ada termin.</div>';
+        } else {
+          tp.daftar.forEach(function (d) {
+            h += '<div class="lp-tv"><div class="top"><b>' + d.no + '. ' + lpEsc(d.tahap) + '</b><span>' + lpPctPorsi(d.porsi) + '</span></div>';
+            h += lpRowHtml('DPP', lpRp(d.dpp));
+            h += lpRowHtml('PPN ' + lpNum(ppn, 2) + '%', lpRp(d.ppn));
+            h += lpRowHtml('Total Tagihan', lpRp(d.total), 'b');
+            h += lpRowHtml('PPh ' + lpNum(pph, 2) + '%', lpRp(d.pph));
+            h += lpRowHtml('Harus Dibayar Klien', lpRp(d.harusDibayar), 'b');
+            h += '</div>';
+          });
+          var tt = tp.total || {};
+          h += '<div class="lp-tv"><div class="top"><b>TOTAL (' + lpNum(tp.jumlahTermin, 0) + ' termin)</b><span>' + lpPctPorsi(tt.porsi) + '</span></div>';
+          h += lpRowHtml('Total DPP', lpRp(tt.dpp));
+          h += lpRowHtml('Total PPN', lpRp(tt.ppn));
+          h += lpRowHtml('Total Tagihan', lpRp(tt.total), 'b');
+          h += lpRowHtml('Total PPh', lpRp(tt.pph));
+          h += lpRowHtml('Total Harus Dibayar Klien', lpRp(tt.harusDibayar), 'b');
+          h += '</div>';
+        }
+        h += '<div class="lp-sub2">B. Status Pembayaran Klien</div>';
+        if (!(tp.status || []).length) {
+          h += '<div class="lp-empty">Belum ada termin.</div>';
+        } else {
+          tp.status.forEach(function (s) {
+            var lunas = s.status === 'Lunas';
+            h += '<div class="lp-tv"><div class="top"><b>' + s.no + '. ' + lpEsc(s.tahap) + '</b><span class="lp-badge ' + (lunas ? 'ok' : 'warn') + '">' + lpEsc(s.status) + '</span></div>';
+            h += lpRowHtml('Harus Dibayar', lpRp(s.harusDibayar));
+            h += lpRowHtml('Sudah Diterima', lpRp(s.sudahDiterima));
+            h += lpRowHtml('Belum Diterima', lpRp(s.belumDiterima), 'b');
+            var meta = [];
+            if (s.noInvoice) meta.push('Invoice ' + s.noInvoice);
+            if (s.tglInvoice) meta.push('Tgl invoice ' + lpTglPendek(s.tglInvoice));
+            if (s.tglDanaMasuk) meta.push('Dana masuk ' + lpTglPendek(s.tglDanaMasuk));
+            if (meta.length) h += '<div class="meta">' + lpEsc(meta.join(' \u00b7 ')) + '</div>';
+            h += '</div>';
+          });
+          var st = tp.statusTotal || {};
+          h += '<div class="lp-tv"><div class="top"><b>TOTAL PEMBAYARAN</b></div>';
+          h += lpRowHtml('Total Sudah Diterima', lpRp(st.sudahDiterima));
+          h += lpRowHtml('Total Belum Diterima', lpRp(st.belumDiterima), 'b');
+          h += lpRowHtml('Total Harus Dibayar Klien', lpRp(st.harusDibayar));
+          h += '</div>';
+        }
+        if ((tp.penjelasan || []).length) {
+          h += '<div class="lp-sub2">C. Penjelasan Istilah</div><ol class="lp-note">';
+          tp.penjelasan.forEach(function (x) { h += '<li>' + lpEsc(x) + '</li>'; });
+          h += '</ol>';
+        }
+        var rt = tp.retensi || {};
+        if (rt.teks && rt.teks.length) {
+          h += '<div class="lp-sub2">D. Retensi ' + lpNum(rt.persen, 2) + '%</div>';
+          h += lpRowHtml('DPP Retensi', lpRp(rt.dpp));
+          h += lpRowHtml('PPN ' + lpNum(ppn, 2) + '%', lpRp(rt.ppn));
+          h += lpRowHtml('DPP + PPN', lpRp(rt.dppPlusPpn));
+          h += lpRowHtml('PPh ' + lpNum(pph, 2) + '%', lpRp(rt.pph));
+          h += lpRowHtml('Netto Diterima', lpRp(rt.netto), 'b');
+          h += '<ul class="lp-note">';
+          rt.teks.forEach(function (x) { h += '<li>' + lpEsc(x) + '</li>'; });
+          h += '</ul>';
+        }
+        h += '</div>';
+        return h;
+      }
+      function lpPengeluaranCard(r) {
+        var pg = r.pengeluaran || { daftar: [], total: 0, jumlah: 0 };
+        var h = '<div class="card">';
+        h += '<div class="lp-h3"><span><span class="no">4.</span>Daftar Pengeluaran</span><span class="lp-amt">' + lpRp(pg.total) + '</span></div>';
+        if (!(pg.daftar || []).length) {
+          h += '<div class="lp-empty">Belum ada pengeluaran untuk proyek ini.</div>';
+        } else {
+          pg.daftar.forEach(function (x) {
+            var manual = x.sumber === 'Manual';
+            var meta = [lpTglPendek(x.tanggal) || 'Tanpa tanggal', x.toko].filter(function (s) { return !!s; }).join(' \u00b7 ');
+            h += '<div class="lp-row"><div class="l"><b>' + x.no + '. ' + lpEsc(x.kategori || 'Lain-lain') + '</b> <span class="lp-badge' + (manual ? ' warn' : '') + '">' + lpEsc(x.sumber || '') + '</span>' +
+                 '<small>' + lpEsc(meta) + '</small><small>' + lpEsc(x.uraian || '') + '</small><small>Status: ' + lpEsc(x.statusBayar || 'Lunas') + '</small></div>' +
+                 '<div class="r"><b>' + lpRp(x.jumlah) + '</b>' +
+                 (manual ? '<div class="lp-acts-row lp-noprint"><button type="button" class="ghost" data-lp-pgl-edit="' + lpEsc(x.id) + '">Edit</button><button type="button" class="ghost" data-lp-pgl-hapus="' + lpEsc(x.id) + '">Hapus</button></div>' : '') +
+                 '</div></div>';
+          });
+          h += lpRowHtml('<b>TOTAL (' + lpNum(pg.jumlah, 0) + ' transaksi)</b>', '<b>' + lpRp(pg.total) + '</b>', 'tot');
+        }
+        h += '</div>';
+        return h;
+      }
+      function lpTenagaKerjaCard(r) {
+        var tk = r.tenagaKerja || {};
+        var um = tk.uangMakan || {};
+        var tb = tk.totalBulan || {};
+        var h = '<div class="card">';
+        h += '<div class="lp-h3"><span><span class="no">5.</span>Rekap Tenaga Kerja</span></div>';
+        h += '<div class="lp-tkhead"><b>' + lpNum(tk.scan, 0) + ' scan \u00b7 ' + lpNum(tk.pekerja, 0) + ' pekerja \u00b7 Upah ' + lpRp(tk.upah) + '</b>' +
+             (tk.periode ? '<small>' + lpEsc(tk.periode) + '</small>' : '') + '</div>';
+        h += '<div class="lp-sub2">A. Rekap per Bulan</div>';
+        if (!(tk.perBulan || []).length) {
+          h += '<div class="lp-empty">Belum ada data absensi proyek ini.</div>';
+        } else {
+          tk.perBulan.forEach(function (x) {
+            h += lpRowHtml('<b>' + lpEsc(x.bulan) + '</b><small>' + lpNum(x.scan, 0) + ' scan \u2192 ' + lpNum(x.jumlahScan, 2) + ' hari &middot; harian ' + lpRp(x.upahHarian) + ' &middot; lembur ' + lpRp(x.upahLembur) + '</small>', '<b>' + lpRp(x.totalUpah) + '</b>');
+          });
+          h += lpRowHtml('<b>TOTAL</b><small>' + lpNum(tb.scan, 0) + ' scan \u2192 ' + lpNum(tb.jumlahScan, 2) + ' hari &middot; harian ' + lpRp(tb.upahHarian) + ' &middot; lembur ' + lpRp(tb.upahLembur) + '</small>', '<b>' + lpRp(tb.totalUpah) + '</b>', 'tot');
+        }
+        h += '<div class="lp-sub2">B. Uang Makan &amp; Minum</div>';
+        h += lpRowHtml('Hari kerja (' + lpNum(um.hariKerja, 2) + ') &times; ' + lpRp(um.tarifHariKerja), lpRp((Number(um.hariKerja) || 0) * (Number(um.tarifHariKerja) || 0)));
+        h += lpRowHtml('Jumlah hari absensi (' + lpNum(um.jumlahHariAbsensi, 0) + ') &times; ' + lpRp(um.tarifHariAbsensi), lpRp((Number(um.jumlahHariAbsensi) || 0) * (Number(um.tarifHariAbsensi) || 0)));
+        h += lpRowHtml('<b>Total Uang Makan &amp; Minum</b>', '<b>' + lpRp(um.jumlah) + '</b>', 'tot');
+        if (um.teks) h += '<div class="lp-note">' + lpEsc(um.teks) + '</div>';
+        h += '<div class="lp-sub2">C. Rincian Upah Tenaga Kerja</div>';
+        (tk.rincian || []).forEach(function (x) {
+          h += lpRowHtml('<b>' + lpEsc(x.komponen) + '</b><small>' + lpEsc(x.dasar || '') + '</small>', lpRp(x.jumlah));
+        });
+        h += lpRowHtml('<b>TOTAL BIAYA TENAGA KERJA</b>', '<b>' + lpRp(tk.totalBiaya) + '</b>', 'tot');
+        if ((tk.catatan || []).length) {
+          h += '<div class="lp-sub2">D. Catatan</div><ol class="lp-note">';
+          tk.catatan.forEach(function (x) { h += '<li>' + lpEsc(x) + '</li>'; });
+          h += '</ol>';
+        }
+        h += '<div class="lp-sub2">E. Rincian per Pekerja</div>';
+        if (!(tk.pekerjaList || []).length) {
+          h += '<div class="lp-empty">Belum ada pekerja pada proyek ini.</div>';
+        } else {
+          tk.pekerjaList.forEach(function (x) {
+            h += lpRowHtml('<b>' + x.no + '. ' + lpEsc(x.nama) + '</b><small>' + lpNum(x.scan, 0) + ' scan &middot; ' + lpNum(x.hari, 2) + ' hari &middot; harian ' + lpRp(x.upahHarian) + ' &middot; lembur ' + lpRp(x.upahLembur) + '</small>', '<b>' + lpRp(x.totalUpah) + '</b>');
+          });
+          h += lpRowHtml('<b>TOTAL ' + lpNum(tk.pekerja, 0) + ' PEKERJA</b>', '<b>' + lpRp(tk.upah) + '</b>', 'tot');
+        }
+        h += '</div>';
+        return h;
+      }
+      function lpRenderProject(r) {
+        lp('lpProjectHasil').innerHTML = lpRingkasanCard(r) + lpRincianCard(r) + lpTerminCard(r) + lpPengeluaranCard(r) + lpTenagaKerjaCard(r);
+      }
+      function lpCsvProject(r) {
+        var rows = [], rg = r.ringkasan || {}, pr = r.proyek || {}, rb = r.rincianBiaya || {}, tp = r.terminPembayaran || {}, pg = r.pengeluaran || {}, tk = r.tenagaKerja || {};
+        rows.push(['LAPORAN KEUANGAN PROYEK']);
+        rows.push(['Proyek', pr.nama, 'Klien', pr.klien, 'No. Kontrak/PO', pr.noKontrak, 'Lokasi', pr.lokasi]);
+        rows.push(['Progress', lpCsvNum(pr.progress) + '%', 'Posisi data', pr.posisiData]);
+        rows.push([]);
+        rows.push(['RINGKASAN - KPI']);
+        (rg.kpi || []).forEach(function (k) { rows.push([k.judul, lpCsvNum(k.nilai), k.sub]); });
+        rows.push([]);
+        rows.push(['INFORMASI PROYEK']);
+        (rg.informasiProyek || []).forEach(function (x) { rows.push([x.label, x.tipe === 'rp' ? lpCsvNum(x.nilai) : x.nilai]); });
+        rows.push([]);
+        rows.push(['UANG MASUK & TAGIHAN']);
+        (rg.uangMasuk || []).forEach(function (x) { rows.push([x.label, lpCsvNum(x.nilai)]); });
+        rows.push([]);
+        rows.push(['LABA RUGI']);
+        (rg.labaRugi || []).forEach(function (x) { rows.push([x.label, x.tipe === 'persen' ? lpCsvPersen(x.nilai) : lpCsvNum(x.nilai)]); });
+        rows.push(['Posisi kas', rg.posisiKas]);
+        rows.push([]);
+        rows.push(['CATATAN PENTING']);
+        (rg.catatan || []).forEach(function (c, i) { rows.push([i + 1, c]); });
+        rows.push([]);
+        rows.push(['RINCIAN BIAYA - PER KATEGORI']);
+        rows.push(['No', 'Kategori Biaya', 'Keterangan', 'Porsi', 'Jumlah']);
+        (rb.kategori || []).forEach(function (x) { rows.push([x.no, x.kategori, x.keterangan, lpCsvPersen(x.porsi), lpCsvNum(x.jumlah)]); });
+        rows.push(['', 'TOTAL BIAYA PROYEK', '', '', lpCsvNum(rb.total)]);
+        rows.push([]);
+        rows.push(['RINCIAN BIAYA - PER BULAN']);
+        rows.push(['No', 'Bulan', 'Transaksi', 'Jumlah']);
+        (rb.perBulan || []).forEach(function (x) { rows.push([x.no, x.bulan, lpCsvNum(x.jumlahTransaksi), lpCsvNum(x.total)]); });
+        rows.push(['', 'TOTAL', lpCsvNum(rb.totalTransaksi), lpCsvNum(rb.totalBulan)]);
+        rows.push([]);
+        rows.push(['TERMIN & PEMBAYARAN']);
+        rows.push(['No', 'Tahap', 'Porsi', 'DPP', 'PPN', 'Total Tagihan', 'PPh', 'Harus Dibayar']);
+        (tp.daftar || []).forEach(function (d) { rows.push([d.no, d.tahap, lpCsvNum(d.porsi), lpCsvNum(d.dpp), lpCsvNum(d.ppn), lpCsvNum(d.total), lpCsvNum(d.pph), lpCsvNum(d.harusDibayar)]); });
+        var tt = tp.total || {};
+        rows.push(['', 'TOTAL', lpCsvNum(tt.porsi), lpCsvNum(tt.dpp), lpCsvNum(tt.ppn), lpCsvNum(tt.total), lpCsvNum(tt.pph), lpCsvNum(tt.harusDibayar)]);
+        rows.push([]);
+        rows.push(['STATUS PEMBAYARAN']);
+        rows.push(['No', 'Tahap', 'No Invoice', 'Tgl Invoice', 'Tgl Dana Masuk', 'Harus Dibayar', 'Sudah Diterima', 'Belum Diterima', 'Status']);
+        (tp.status || []).forEach(function (s) { rows.push([s.no, s.tahap, s.noInvoice, s.tglInvoice, s.tglDanaMasuk, lpCsvNum(s.harusDibayar), lpCsvNum(s.sudahDiterima), lpCsvNum(s.belumDiterima), s.status]); });
+        rows.push([]);
+        rows.push(['PENJELASAN ISTILAH']);
+        (tp.penjelasan || []).forEach(function (x, i) { rows.push([i + 1, x]); });
+        rows.push([]);
+        var rt = tp.retensi || {};
+        rows.push(['RETENSI ' + lpCsvNum(rt.persen) + '%']);
+        rows.push(['DPP Retensi', lpCsvNum(rt.dpp)]);
+        rows.push(['PPN', lpCsvNum(rt.ppn)]);
+        rows.push(['DPP + PPN', lpCsvNum(rt.dppPlusPpn)]);
+        rows.push(['PPh', lpCsvNum(rt.pph)]);
+        rows.push(['Netto Diterima', lpCsvNum(rt.netto)]);
+        rows.push([]);
+        rows.push(['DAFTAR PENGELUARAN']);
+        rows.push(['No', 'Tanggal', 'Kategori Biaya', 'Uraian', 'Jumlah', 'Status Bayar', 'Sumber']);
+        (pg.daftar || []).forEach(function (x) { rows.push([x.no, x.tanggal, x.kategori, x.uraian, lpCsvNum(x.jumlah), x.statusBayar, x.sumber]); });
+        rows.push(['', '', '', 'TOTAL', lpCsvNum(pg.total), '', '']);
+        rows.push([]);
+        rows.push(['REKAP TENAGA KERJA']);
+        rows.push(['Scan', lpCsvNum(tk.scan), 'Pekerja', lpCsvNum(tk.pekerja), 'Upah', lpCsvNum(tk.upah)]);
+        rows.push([]);
+        rows.push(['REKAP PER BULAN']);
+        rows.push(['No', 'Bulan', 'Scan', 'Jumlah Scan (Hari)', 'Upah Harian', 'Lembur', 'Total Upah']);
+        (tk.perBulan || []).forEach(function (x) { rows.push([x.no, x.bulan, lpCsvNum(x.scan), lpCsvNum(x.jumlahScan), lpCsvNum(x.upahHarian), lpCsvNum(x.upahLembur), lpCsvNum(x.totalUpah)]); });
+        var tb = tk.totalBulan || {};
+        rows.push(['', 'TOTAL', lpCsvNum(tb.scan), lpCsvNum(tb.jumlahScan), lpCsvNum(tb.upahHarian), lpCsvNum(tb.upahLembur), lpCsvNum(tb.totalUpah)]);
+        rows.push([]);
+        var um = tk.uangMakan || {};
+        rows.push(['UANG MAKAN & MINUM']);
+        rows.push(['Hari kerja', lpCsvNum(um.hariKerja), 'Tarif per hari kerja', lpCsvNum(um.tarifHariKerja)]);
+        rows.push(['Jumlah hari absensi', lpCsvNum(um.jumlahHariAbsensi), 'Tarif per hari absensi', lpCsvNum(um.tarifHariAbsensi)]);
+        rows.push(['Total uang makan & minum', lpCsvNum(um.jumlah)]);
+        rows.push([]);
+        rows.push(['RINCIAN UPAH TENAGA KERJA']);
+        rows.push(['Komponen', 'Dasar', 'Jumlah']);
+        (tk.rincian || []).forEach(function (x) { rows.push([x.komponen, x.dasar, lpCsvNum(x.jumlah)]); });
+        rows.push(['TOTAL BIAYA TENAGA KERJA', '', lpCsvNum(tk.totalBiaya)]);
+        rows.push([]);
+        rows.push(['RINCIAN PER PEKERJA']);
+        rows.push(['No', 'Nama', 'Scan', 'Hari', 'Upah Harian', 'Lembur', 'Total Upah']);
+        (tk.pekerjaList || []).forEach(function (x) { rows.push([x.no, x.nama, lpCsvNum(x.scan), lpCsvNum(x.hari), lpCsvNum(x.upahHarian), lpCsvNum(x.upahLembur), lpCsvNum(x.totalUpah)]); });
+        rows.push(['', 'TOTAL', '', '', '', '', lpCsvNum(tk.upah)]);
+        return lpCsv(rows);
+      }
+      function lpCetakProject() {
+        if (!L.project) { toast('warn', 'Belum ada laporan', '', 2500); return; }
+        window.print();
+      }
+      function lpCsvProjectKlik() {
+        if (!L.project) { toast('warn', 'Belum ada laporan', '', 2500); return; }
+        var nm = String((L.project.proyek || {}).nama || 'Proyek').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'Proyek';
+        lpUnduhCsv('Laporan-Proyek-' + nm + '.csv', lpCsvProject(L.project));
+        toast('ok', 'CSV diunduh', 'Laporan proyek ' + ((L.project.proyek || {}).nama || ''), 2500);
+      }
+
+      // ---------- Form Data Proyek ----------
+      function lpIsiKategori() {
+        var sel = lp('lpPglKategori'), h = '';
+        LP_KATEGORI_MANUAL.forEach(function (k) { h += '<option value="' + lpEsc(k) + '">' + lpEsc(k) + '</option>'; });
+        sel.innerHTML = h;
+        sel.selectedIndex = 0;
+      }
+      function lpIsiSelectProyek() {
+        var sel = lp('lpProyekPilih'), h = '';
+        if (!L.daftarProyek.length) h = '<option value="">-</option>';
+        else L.daftarProyek.forEach(function (p) { h += '<option value="' + lpEsc(p.nama) + '">' + lpEsc(p.nama) + '</option>'; });
+        sel.innerHTML = h;
+        sel.disabled = !L.daftarProyek.length;
+        var pilih = L.proyekDipilih;
+        if (!pilih || !L.daftarProyek.some(function (p) { return p.nama === pilih; })) pilih = L.daftarProyek.length ? L.daftarProyek[0].nama : '';
+        sel.value = pilih;
+        if (sel.value !== pilih) sel.selectedIndex = 0;
+      }
+      function lpProyekMuat() {
+        var seq = ++L.seqProject;
+        lpStatus('Memuat daftar proyek...');
+        lpApi({ action: 'webLaporanProject' }, 90000).then(function (r) {
+          if (seq !== L.seqProject) return;
+          if (!r || r.status !== 'SUKSES') {
+            var msg = (r && r.pesan) || 'Gagal memuat daftar proyek.';
+            lpStatus(msg); toast('err', 'Gagal memuat', msg, 4000); return;
+          }
+          L.daftarProyek = r.daftarProyek || [];
+          lpStatus('');
+          if (!L.daftarProyek.length) {
+            L.proyekDipilih = '';
+            L.project = null;
+            lpIsiSelectProyek();
+            lp('lpProjectHasil').innerHTML = '';
+            lpFormBaru();
+            return;
+          }
+          var ada = L.daftarProyek.some(function (p) { return p.nama === L.proyekDipilih; });
+          if (!ada) L.proyekDipilih = L.daftarProyek[0].nama;
+          lpIsiSelectProyek();
+          lpTampilProject(L.proyekDipilih);
+        }).catch(function (e) {
+          if (seq !== L.seqProject) return;
+          var msg = lpPesanErr(e);
+          lpStatus(msg); toast('err', 'Gagal memuat', msg, 4000);
+        });
+      }
+      function lpTampilProject(nama) {
+        var pilih = (nama === undefined || nama === null) ? lp('lpProyekPilih').value : nama;
+        pilih = String(pilih || '').trim();
+        if (!pilih) {
+          lpStatus('');
+          if (!L.daftarProyek.length) lpFormBaru();
+          return;
+        }
+        L.proyekDipilih = pilih;
+        var seq = ++L.seqProject;
+        lpStatus('Memuat laporan proyek...');
+        lpApi({ action: 'webLaporanProject', proyek: pilih }, 120000).then(function (r) {
+          if (seq !== L.seqProject) return;
+          if (r && r.daftarProyek) L.daftarProyek = r.daftarProyek;
+          if (!r || r.status !== 'SUKSES' || !r.proyek) {
+            var msg = (r && r.pesan) || 'Gagal memuat laporan proyek.';
+            lpStatus(msg);
+            lpIsiSelectProyek();
+            toast('err', 'Laporan gagal', msg, 4000);
+            return;
+          }
+          L.project = r;
+          L.proyekDipilih = r.proyek.nama;
+          lpStatus('');
+          lpIsiSelectProyek();
+          lpRenderProject(r);
+          lpIsiFormProyek(r);
+        }).catch(function (e) {
+          if (seq !== L.seqProject) return;
+          var msg = lpPesanErr(e);
+          lpStatus(msg);
+          toast('err', 'Laporan gagal', msg, 4000);
+        });
+      }
+      function lpIsiFormProyek(rep) {
+        var p = rep.proyek || {};
+        L.formNama = p.nama || '';
+        lpSetVal('lpPName', p.nama); lp('lpPName').readOnly = true;
+        lpSetVal('lpPKlien', p.klien); lpSetVal('lpPNoKontrak', p.noKontrak); lpSetVal('lpPLokasi', p.lokasi);
+        lpSetVal('lpPNilai', lpNumInput(p.nilaiKontrak));
+        lpSetVal('lpPProgress', lpNumInput(p.progress));
+        lpSetVal('lpPRetensi', lpNumInput(p.retensi));
+        lpSetVal('lpPPpn', lpNumInput(p.ppn));
+        lpSetVal('lpPPh', lpNumInput(p.pph));
+        lpSetVal('lpPPosisi', p.posisiData);
+        lpSetVal('lpPMakanHk', lpNumInput(p.uangMakanHariKerja));
+        lpSetVal('lpPMakanAbs', lpNumInput(p.uangMakanHariAbsensi));
+        var tp = rep.terminPembayaran || {};
+        var st = tp.status || [], df = tp.daftar || [];
+        L.termin = st.map(function (s, i) {
+          var d = df[i] || {};
+          return {
+            id: s.id || '', tahap: s.tahap || '', porsi: lpNumInput(d.porsi),
+            noInvoice: s.noInvoice || '', tglInvoice: s.tglInvoice || '', tglDanaMasuk: s.tglDanaMasuk || '',
+            sudahDiterima: lpNumInput(s.sudahDiterima)
+          };
+        });
+        lpRenderTermin();
+        lpResetPgl();
+        lp('lpProjectFormWrap').classList.remove('hidden');
+        lp('lpPglCard').classList.remove('hidden');
+      }
+      function lpFormBaru() {
+        L.formNama = '';
+        lp('lpPName').readOnly = false;
+        lpSetVal('lpPName', ''); lpSetVal('lpPKlien', ''); lpSetVal('lpPNoKontrak', ''); lpSetVal('lpPLokasi', '');
+        lpSetVal('lpPNilai', '');
+        lpSetVal('lpPProgress', '0');
+        lpSetVal('lpPRetensi', '5'); lpSetVal('lpPPpn', '11'); lpSetVal('lpPPh', '1.75');
+        lpSetVal('lpPPosisi', lpYmd(new Date()));
+        lpSetVal('lpPMakanHk', '15000'); lpSetVal('lpPMakanAbs', '150000');
+        L.termin = [];
+        lpRenderTermin();
+        lpResetPgl();
+        lp('lpProjectFormWrap').classList.remove('hidden');
+        lp('lpPglCard').classList.add('hidden');
+        lp('lpSimpanStatus').innerText = '';
+      }
+      function lpTerminPorsi(s) {
+        s = String(s === null || s === undefined ? '' : s).trim();
+        if (!s) return 0;
+        var pct = s.indexOf('%') >= 0;
+        var n = Number(s.replace(/%/g, '').replace(/\s/g, '').replace(',', '.'));
+        if (!isFinite(n)) return 0;
+        if (pct) n = n / 100;
+        else if (n > 1 && n <= 100) n = n / 100;
+        return n;
+      }
+      function lpTotalPorsi() {
+        var total = 0;
+        L.termin.forEach(function (t) { total += lpTerminPorsi(t.porsi); });
+        return total;
+      }
+      function lpRenderTermin() {
+        var h = '';
+        L.termin.forEach(function (t, i) {
+          h += '<div class="lp-term" data-i="' + i + '">' +
+               '<div class="hd"><b>Termin ' + (i + 1) + '</b><button type="button" class="ghost" data-lp-term-hapus="' + i + '">Hapus</button></div>' +
+               '<div class="lp-grid2">' +
+               '<div class="full"><label>Tahap / Uraian</label><input type="text" data-k="tahap" maxlength="120" value="' + lpEsc(t.tahap) + '" autocomplete="off"></div>' +
+               '<div><label>Porsi</label><input type="text" data-k="porsi" inputmode="decimal" placeholder="0,3" value="' + lpEsc(t.porsi) + '" autocomplete="off"></div>' +
+               '<div><label>No. Invoice</label><input type="text" data-k="noInvoice" maxlength="80" value="' + lpEsc(t.noInvoice) + '" autocomplete="off"></div>' +
+               '<div><label>Tgl Invoice</label><input type="date" data-k="tglInvoice" value="' + lpEsc(t.tglInvoice) + '"></div>' +
+               '<div><label>Tgl Dana Masuk</label><input type="date" data-k="tglDanaMasuk" value="' + lpEsc(t.tglDanaMasuk) + '"></div>' +
+               '<div class="full"><label>Sudah Diterima (Rp)</label><input type="text" data-k="sudahDiterima" inputmode="numeric" value="' + lpEsc(t.sudahDiterima) + '" autocomplete="off"></div>' +
+               '</div></div>';
+        });
+        lp('lpTerminList').innerHTML = h;
+        lp('lpTerminJumlah').innerText = L.termin.length ? ('Total porsi: ' + lpNum(lpTotalPorsi() * 100, 2) + '%') : '';
+      }
+      function lpTerminInput(ev) {
+        var el = ev.target;
+        if (!el || !el.getAttribute) return;
+        var k = el.getAttribute('data-k');
+        if (!k) return;
+        var row = el.closest ? el.closest('.lp-term') : null;
+        if (!row) return;
+        var i = Number(row.getAttribute('data-i'));
+        if (!L.termin[i]) return;
+        L.termin[i][k] = el.value;
+        if (k === 'porsi') lp('lpTerminJumlah').innerText = 'Total porsi: ' + lpNum(lpTotalPorsi() * 100, 2) + '%';
+      }
+      function lpSimpanProyek() {
+        if (L.sibukSimpan) return;
+        var termin = [];
+        L.termin.forEach(function (t) {
+          var row = {
+            id: t.id || '', tahap: String(t.tahap || '').trim(), porsi: String(t.porsi || '').trim(),
+            noInvoice: String(t.noInvoice || '').trim(), tglInvoice: String(t.tglInvoice || '').trim(),
+            tglDanaMasuk: String(t.tglDanaMasuk || '').trim(), sudahDiterima: String(t.sudahDiterima || '').trim()
+          };
+          if (row.tahap || row.porsi || row.noInvoice || row.tglInvoice || row.tglDanaMasuk || row.sudahDiterima) termin.push(row);
+        });
+        var proyek = {
+          nama: String(lp('lpPName').value || '').trim(),
+          klien: String(lp('lpPKlien').value || '').trim(),
+          noKontrak: String(lp('lpPNoKontrak').value || '').trim(),
+          lokasi: String(lp('lpPLokasi').value || '').trim(),
+          nilaiKontrak: String(lp('lpPNilai').value || '').trim(),
+          progress: String(lp('lpPProgress').value || '').trim(),
+          retensi: String(lp('lpPRetensi').value || '').trim(),
+          posisiData: String(lp('lpPPosisi').value || '').trim(),
+          ppn: String(lp('lpPPpn').value || '').trim(),
+          pph: String(lp('lpPPh').value || '').trim(),
+          uangMakanHariKerja: String(lp('lpPMakanHk').value || '').trim(),
+          uangMakanHariAbsensi: String(lp('lpPMakanAbs').value || '').trim(),
+          termin: termin
+        };
+        if (!proyek.nama) {
+          lp('lpSimpanStatus').innerText = 'Nama proyek wajib diisi.';
+          toast('err', 'Nama proyek kosong', '', 2500); return;
+        }
+        L.sibukSimpan = true; lp('lpBtnSimpanProyek').disabled = true;
+        lp('lpSimpanStatus').innerText = 'Menyimpan data proyek...';
+        lpApi({ action: 'webLaporanSimpanProyek', proyek: proyek }, 120000).then(function (r) {
+          L.sibukSimpan = false; lp('lpBtnSimpanProyek').disabled = false;
+          if (!r || r.status !== 'SUKSES') {
+            var msg = (r && r.pesan) || 'Gagal menyimpan data proyek.';
+            lp('lpSimpanStatus').innerText = msg;
+            toast('err', 'Gagal menyimpan', msg, 4000); return;
+          }
+          lp('lpSimpanStatus').innerText = r.pesan || 'Data proyek tersimpan.';
+          toast('ok', 'Tersimpan', r.pesan || '', 2500);
+          L.formNama = (r.proyek && r.proyek.nama) || proyek.nama;
+          L.proyekDipilih = L.formNama;
+          if (r.daftarProyek) L.daftarProyek = r.daftarProyek;
+          lpIsiSelectProyek();
+          lpTampilProject(L.formNama);
+        }).catch(function (e) {
+          L.sibukSimpan = false; lp('lpBtnSimpanProyek').disabled = false;
+          var msg = lpPesanErr(e);
+          lp('lpSimpanStatus').innerText = msg;
+          toast('err', 'Gagal menyimpan', msg, 4000);
+        });
+      }
+
+      // ---------- Pengeluaran manual ----------
+      function lpResetPgl() {
+        L.pglEditId = '';
+        lpSetVal('lpPglTanggal', ''); lpSetVal('lpPglJumlah', ''); lpSetVal('lpPglUraian', ''); lpSetVal('lpPglStatus', 'Lunas');
+        lp('lpPglKategori').selectedIndex = 0;
+        lp('lpPglJudul').innerText = 'Pengeluaran Manual';
+        lp('lpBtnSimpanPgl').innerText = 'Simpan Pengeluaran';
+        lp('lpPglStatusTeks').innerText = '';
+      }
+      function lpEditPgl(id) {
+        var daftar = (L.project && L.project.pengeluaran && L.project.pengeluaran.daftar) || [];
+        var x = null;
+        daftar.forEach(function (d) { if (d.id === id) x = d; });
+        if (!x) return;
+        L.pglEditId = id;
+        lpSetVal('lpPglTanggal', x.tanggal || '');
+        lpSetVal('lpPglJumlah', String(Math.round((Number(x.jumlah) || 0) * 100) / 100));
+        lpSetVal('lpPglUraian', x.uraian || '');
+        lpSetVal('lpPglStatus', x.statusBayar || 'Lunas');
+        var sel = lp('lpPglKategori'), ada = false;
+        for (var i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === x.kategori) { sel.selectedIndex = i; ada = true; break; }
+        }
+        if (!ada) {
+          var opt = document.createElement('option');
+          opt.value = x.kategori || 'Lain-lain'; opt.textContent = opt.value;
+          sel.appendChild(opt); sel.value = opt.value;
+        }
+        lp('lpPglJudul').innerText = 'Edit Pengeluaran';
+        lp('lpBtnSimpanPgl').innerText = 'Simpan Perubahan';
+        lp('lpPglStatusTeks').innerText = '';
+        try { lp('lpPglCard').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
+      }
+      function lpSimpanPgl() {
+        if (L.sibukPgl) return;
+        var proyek = L.formNama || (L.project && L.project.proyek && L.project.proyek.nama) || '';
+        if (!proyek) {
+          lp('lpPglStatusTeks').innerText = 'Pilih atau simpan proyek terlebih dahulu.';
+          toast('warn', 'Proyek belum dipilih', '', 2500); return;
+        }
+        var body = {
+          id: L.pglEditId || '',
+          proyek: proyek,
+          tanggal: String(lp('lpPglTanggal').value || '').trim(),
+          kategori: String(lp('lpPglKategori').value || '').trim(),
+          uraian: String(lp('lpPglUraian').value || '').trim(),
+          jumlah: String(lp('lpPglJumlah').value || '').trim(),
+          statusBayar: String(lp('lpPglStatus').value || '').trim() || 'Lunas'
+        };
+        if (!body.kategori) { lp('lpPglStatusTeks').innerText = 'Kategori wajib dipilih.'; return; }
+        if (!body.uraian) { lp('lpPglStatusTeks').innerText = 'Uraian wajib diisi.'; return; }
+        if (!body.jumlah) { lp('lpPglStatusTeks').innerText = 'Jumlah wajib diisi.'; return; }
+        L.sibukPgl = true; lp('lpBtnSimpanPgl').disabled = true;
+        lp('lpPglStatusTeks').innerText = 'Menyimpan pengeluaran...';
+        lpApi({ action: 'webLaporanSimpanPengeluaran', pengeluaran: body }, 90000).then(function (r) {
+          L.sibukPgl = false; lp('lpBtnSimpanPgl').disabled = false;
+          if (!r || r.status !== 'SUKSES') {
+            var msg = (r && r.pesan) || 'Gagal menyimpan pengeluaran.';
+            lp('lpPglStatusTeks').innerText = msg;
+            toast('err', 'Gagal menyimpan', msg, 4000); return;
+          }
+          toast('ok', 'Tersimpan', r.pesan || '', 2500);
+          lpResetPgl();
+          lpTampilProject(proyek);
+        }).catch(function (e) {
+          L.sibukPgl = false; lp('lpBtnSimpanPgl').disabled = false;
+          var msg = lpPesanErr(e);
+          lp('lpPglStatusTeks').innerText = msg;
+          toast('err', 'Gagal menyimpan', msg, 4000);
+        });
+      }
+      function lpHapusPgl(id) {
+        if (!id) return;
+        if (!confirm('Hapus pengeluaran manual ini?')) return;
+        lpStatus('Menghapus pengeluaran...');
+        lpApi({ action: 'webLaporanHapusPengeluaran', id: id }, 90000).then(function (r) {
+          if (!r || r.status !== 'SUKSES') {
+            var msg = (r && r.pesan) || 'Gagal menghapus pengeluaran.';
+            lpStatus(msg); toast('err', 'Gagal menghapus', msg, 4000); return;
+          }
+          toast('ok', 'Dihapus', r.pesan || '', 2200);
+          lpStatus('');
+          if (L.pglEditId === id) lpResetPgl();
+          lpTampilProject(L.proyekDipilih);
+        }).catch(function (e) {
+          var msg = lpPesanErr(e);
+          lpStatus(msg); toast('err', 'Gagal menghapus', msg, 4000);
+        });
+      }
+
+      // ---------- Tab, event, siklus hidup ----------
+      function lpTab(t) {
+        L.tab = t === 'project' ? 'project' : 'periode';
+        lp('lpTabPeriode').classList.toggle('on', L.tab === 'periode');
+        lp('lpTabProject').classList.toggle('on', L.tab === 'project');
+        lp('lpPanelPeriode').classList.toggle('hidden', L.tab !== 'periode');
+        lp('lpPanelProject').classList.toggle('hidden', L.tab !== 'project');
+        if (L.tab === 'project' && !L.projectDimuat) {
+          L.projectDimuat = true;
+          lpProyekMuat();
+        }
+      }
+      function lpPasangEvent() {
+        lp('lpTabPeriode').addEventListener('click', function () { lpTab('periode'); });
+        lp('lpTabProject').addEventListener('click', function () { lpTab('project'); });
+        lp('lpQuickHari').addEventListener('click', function () { lpQuick('hari'); });
+        lp('lpQuickBulanIni').addEventListener('click', function () { lpQuick('ini'); });
+        lp('lpQuickBulanLalu').addEventListener('click', function () { lpQuick('lalu'); });
+        lp('lpBtnTampilPeriode').addEventListener('click', lpMuatPeriode);
+        lp('lpPeriodeCetak').addEventListener('click', lpCetakPeriode);
+        lp('lpPeriodeCsv').addEventListener('click', lpCsvPeriodeKlik);
+        lp('lpBtnTampilProject').addEventListener('click', function () { lp('lpSimpanStatus').innerText = ''; lpTampilProject(); });
+        lp('lpProyekPilih').addEventListener('change', function () { lp('lpSimpanStatus').innerText = ''; lpTampilProject(lp('lpProyekPilih').value); });
+        lp('lpProyekCetak').addEventListener('click', lpCetakProject);
+        lp('lpProyekCsv').addEventListener('click', lpCsvProjectKlik);
+        lp('lpFormBaru').addEventListener('click', lpFormBaru);
+        lp('lpBtnTambahTermin').addEventListener('click', function () {
+          if (L.termin.length >= 20) { lp('lpSimpanStatus').innerText = 'Maksimal 20 termin per proyek.'; return; }
+          L.termin.push({ id: '', tahap: '', porsi: '', noInvoice: '', tglInvoice: '', tglDanaMasuk: '', sudahDiterima: '' });
+          lpRenderTermin();
+        });
+        lp('lpBtnSimpanProyek').addEventListener('click', lpSimpanProyek);
+        lp('lpTerminList').addEventListener('input', lpTerminInput);
+        lp('lpTerminList').addEventListener('change', lpTerminInput);
+        lp('lpTerminList').addEventListener('click', function (ev) {
+          var b = ev.target && ev.target.closest ? ev.target.closest('[data-lp-term-hapus]') : null;
+          if (!b) return;
+          var i = Number(b.getAttribute('data-lp-term-hapus'));
+          if (L.termin[i]) { L.termin.splice(i, 1); lpRenderTermin(); }
+        });
+        lp('lpBtnSimpanPgl').addEventListener('click', lpSimpanPgl);
+        lp('lpBtnBatalPgl').addEventListener('click', lpResetPgl);
+        lp('lpProjectHasil').addEventListener('click', function (ev) {
+          var t = ev.target;
+          if (!t || !t.closest) return;
+          var eb = t.closest('[data-lp-pgl-edit]');
+          if (eb) { lpEditPgl(eb.getAttribute('data-lp-pgl-edit')); return; }
+          var hb = t.closest('[data-lp-pgl-hapus]');
+          if (hb) lpHapusPgl(hb.getAttribute('data-lp-pgl-hapus'));
+        });
+      }
+      function lpJalan() {
+        if (L.siap) return;
+        L.siap = true;
+        lpIsiKategori();
+        lpPasangEvent();
+        lpDefaultPeriode();
+        lpTab('periode');
+        lpMuatPeriode();
+      }
+      function lpTutup() {}
+
+      return { jalan: lpJalan, tutup: lpTutup };
+    })();
+    el('menuLaporan').addEventListener('click', function () { bukaMenu('laporan'); });
 
     // ---------- Mulai ----------
 
