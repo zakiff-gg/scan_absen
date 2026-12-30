@@ -19360,5 +19360,94 @@ function ntDeteksiTepi(cv) {
     setInterval(flushBon, 8000);
     setInterval(function () { if (S.pin && !S.queue.length) sinkron(); }, 60000);
   </script>
+<!-- ====== ANIMASI ABSEN SSP: tempel tepat di atas </body> (paling bawah file) ====== -->
+<style>
+/* 1. Pindah modul & tab: konten muncul bergantian dari arah menu yang dipilih */
+#konten > [id^="hal"] > *,
+#dokScan, #dokRiwayat, #ntPanelNota, #ntPanelRiwayat,
+#lpPanelPeriode, #lpPanelProject,
+#gdPanelKeluar, #gdPanelKembali, #gdPanelStok, #gdPanelRiwayat {
+  animation: ssMasuk .45s cubic-bezier(.2,.8,.2,1) backwards;
+}
+#konten > [id^="hal"] > :nth-child(2) { animation-delay: .06s; }
+#konten > [id^="hal"] > :nth-child(3) { animation-delay: .12s; }
+#konten > [id^="hal"] > :nth-child(4) { animation-delay: .18s; }
+#konten > [id^="hal"] > :nth-child(n+5) { animation-delay: .24s; }
+@keyframes ssMasuk {
+  from { opacity: 0; transform: translateY(calc(var(--ss-arah, 1) * 28px)) scale(.97); filter: blur(6px); }
+}
+
+/* 2. Buka kamera: terbuka melingkar seperti lensa */
+#halAbsen > #videoWrap, #dokCamWrap, #ntCam {
+  animation: ssLensa .7s cubic-bezier(.6,0,.2,1) backwards;
+}
+@keyframes ssLensa {
+  from { clip-path: circle(0% at 50% 50%); transform: scale(1.08); }
+  to   { clip-path: circle(75% at 50% 50%); transform: none; }
+}
+
+/* Bingkai QR: sudut siku + garis pemindai */
+#videoWrap .frame {
+  border-color: transparent;
+  animation: ssFokus .6s .35s cubic-bezier(.3,1.5,.5,1) backwards;
+}
+#videoWrap .frame::before {
+  content: ""; position: absolute; inset: -3px; border-radius: 10px;
+  --c: #fff;
+  background:
+    linear-gradient(var(--c) 0 0) 0 0, linear-gradient(var(--c) 0 0) 0 0,
+    linear-gradient(var(--c) 0 0) 100% 0, linear-gradient(var(--c) 0 0) 100% 0,
+    linear-gradient(var(--c) 0 0) 0 100%, linear-gradient(var(--c) 0 0) 0 100%,
+    linear-gradient(var(--c) 0 0) 100% 100%, linear-gradient(var(--c) 0 0) 100% 100%;
+  background-size: 34px 4px, 4px 34px;
+  background-repeat: no-repeat;
+}
+#videoWrap .frame.aktif::before { --c: #4ade80; }
+#videoWrap .frame::after {
+  content: ""; position: absolute; left: 4%; right: 4%; top: 6%; height: 2px;
+  background: #4ade80; box-shadow: 0 0 14px 3px #22c55e99;
+  animation: ssPindai 1.8s ease-in-out infinite alternate;
+}
+@keyframes ssFokus { from { opacity: 0; transform: scale(1.4); } }
+@keyframes ssPindai { to { top: 94%; } }
+
+/* Kamera dokumen & nota: satu sapuan cahaya saat dibuka */
+#dokCamWrap::after, #ntCam::after {
+  content: ""; position: absolute; left: 0; right: 0; top: -30%; height: 30%;
+  pointer-events: none; z-index: 1; opacity: 0;
+  background: linear-gradient(transparent, #4ade8066);
+  border-bottom: 2px solid #4ade80;
+  animation: ssSapu 1.1s .5s ease-in-out;
+}
+@keyframes ssSapu { 10%, 85% { opacity: 1; } to { top: 100%; opacity: 0; } }
+
+/* Tombol shutter muncul memantul */
+.dokcam-ctl .shutter { animation: ssPop .5s .4s cubic-bezier(.3,1.7,.5,1) backwards; }
+@keyframes ssPop { from { transform: scale(0); } }
+
+/* 3. Bonus: popup pilih proyek naik dari bawah */
+#modal.show #modalSheet { animation: ssNaik .4s cubic-bezier(.2,.9,.3,1.15); }
+@keyframes ssNaik { from { transform: translateY(100%); } }
+
+@media print { #konten * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  #konten *, #konten *::before, #konten *::after, #modalSheet { animation: none !important; }
+}
+</style>
+<script>
+/* Arah animasi: menu di bawah = konten naik, menu di atas = konten turun */
+(function () {
+  var menu = document.getElementById('menuUtama');
+  if (!menu) return;
+  menu.addEventListener('click', function (e) {
+    var baru = e.target.closest('button');
+    var lama = menu.querySelector('button.on');
+    if (!baru || !lama) return;
+    var urut = Array.prototype.slice.call(menu.children);
+    document.documentElement.style.setProperty('--ss-arah',
+      urut.indexOf(baru) >= urut.indexOf(lama) ? 1 : -1);
+  }, true); // jalan sebelum modul diganti
+})();
+</script>
 </body>
 </html>
