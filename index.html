@@ -10636,6 +10636,64 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     #ntEdCanvas { cursor: crosshair; touch-action: none; }
     #ntEditBanner.hidden, .ntlama.hidden, .ntbusy.hidden { display: none; }
 
+    /* ================= LAYAR PIN ================= */
+    #gate.pin-layar { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px;
+      color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; overflow-y: auto;
+      background: radial-gradient(circle at 25% 20%, #c9a27a, transparent 45%),
+        radial-gradient(circle at 80% 75%, #8a5a34, transparent 50%), #3a2c22; }
+    #gate.pin-layar.hidden { display: none; }
+    #gate .pin-card { width: 100%; max-width: 360px; min-height: 440px; padding: 32px 24px; text-align: center;
+      border-radius: 28px; background: rgba(25,18,14,.55); border: 1px solid rgba(255,255,255,.18);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: 0 30px 60px #0006; margin: 0; }
+    #gate .pin-icon { width: 56px; height: 56px; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 24px; background: #ffffff1f; border: 1px solid #ffffff33; }
+    #gate h1 { font-size: 21px; font-weight: 700; line-height: 1.2; letter-spacing: 0; margin: 0 0 8px; color: #fff; }
+    #gate p { font-size: 14px; color: #ffffffa8; line-height: 1.5; margin: 0; }
+    #gate .pin-stage { position: relative; height: 170px; margin: 18px 0; }
+    #gate .pin-box { position: absolute; left: 50%; top: 50%; width: 52px; height: 56px; margin: -28px 0 0 -26px; padding: 0;
+      border-radius: 14px; border: 1px solid #ffffff38; background: #ffffff14; color: #fff; font-size: 26px;
+      text-align: center; outline: none; caret-color: #fff; transform: translate(var(--x), var(--y));
+      transition: transform .5s cubic-bezier(.3,1.4,.5,1), background .3s, opacity .3s, border-color .3s; }
+    #gate .pin-box:focus, #gate .pin-box:focus-visible { border-color: #fff; background: #ffffff26; outline: none; }
+    #gate .pin-box:nth-of-type(1) { --x: -96px; --y: 0px; }
+    #gate .pin-box:nth-of-type(2) { --x: -32px; --y: 0px; }
+    #gate .pin-box:nth-of-type(3) { --x: 32px; --y: 0px; }
+    #gate .pin-box:nth-of-type(4) { --x: 96px; --y: 0px; }
+    #gate .pin-card.verifying .pin-box:nth-of-type(1), #gate .pin-card.ok .pin-box:nth-of-type(1) { --x: -40px; --y: -40px; }
+    #gate .pin-card.verifying .pin-box:nth-of-type(2), #gate .pin-card.ok .pin-box:nth-of-type(2) { --x: 40px; --y: -40px; }
+    #gate .pin-card.verifying .pin-box:nth-of-type(3), #gate .pin-card.ok .pin-box:nth-of-type(3) { --x: -40px; --y: 40px; }
+    #gate .pin-card.verifying .pin-box:nth-of-type(4), #gate .pin-card.ok .pin-box:nth-of-type(4) { --x: 40px; --y: 40px; }
+    #gate .pin-card.ok .pin-box { background: #22a55a66; border-color: #4ade80; }
+    #gate .pin-card.merge .pin-box { --x: 0px !important; --y: 0px !important; opacity: 0; }
+    #gate .pin-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #gate .pin-stage line { stroke: #b7ffd2; stroke-width: 2; stroke-dasharray: 120; stroke-dashoffset: 120;
+      filter: drop-shadow(0 0 5px #4ade80); transition: stroke-dashoffset .4s, opacity .2s; }
+    #gate .pin-card.ok .pin-stage line { stroke-dashoffset: 0; }
+    #gate .pin-card.merge .pin-stage line { opacity: 0; }
+    #gate .pin-check { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px;
+      display: grid; place-items: center; border-radius: 20px; font-size: 34px; color: #fff;
+      background: linear-gradient(145deg, #4ade80, #15803d); box-shadow: 0 0 30px #22c55e88;
+      transform: scale(0) rotate(-90deg); transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
+    #gate .pin-card.merge .pin-check { transform: none; }
+    @keyframes pinShake { 20%, 60% { translate: -10px; } 40%, 80% { translate: 10px; } }
+    #gate .pin-card.shake { animation: pinShake .45s; }
+    #gate .pin-card.error .pin-box { border-color: #f87171; background: #ef444433; }
+    #gate button { width: 100%; height: auto; padding: 14px; margin: 0; border: 0; border-radius: 14px;
+      font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; cursor: pointer;
+      background: #fff; color: #241a14; opacity: 1; transition: .3s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    #gate button:disabled { background: #ffffff1f; color: #ffffff80; cursor: default; opacity: 1; }
+    #gate .pin-card.verifying #btnMasuk:disabled { background: #fff; color: #241a14; }
+    #gate .pin-card.ok #btnMasuk { background: #22a55a; color: #fff; }
+    #gate #gateMsg { min-height: 21px; margin-top: 14px; }
+    #gate #pinDone { display: none; padding-top: 50px; }
+    #gate #pinDone .pin-check { position: static; margin: 0 auto 22px; transform: none; border-radius: 50%; }
+    #gate #pinDone button { margin-top: 36px; }
+    #gate .pin-card.success #pinLogin { display: none; }
+    #gate .pin-card.success #pinDone { display: block; animation: pinIn .5s; }
+    @keyframes pinIn { from { opacity: 0; filter: blur(10px); } }
+    @media (prefers-reduced-motion: reduce) { #gate *, #gate *::before, #gate *::after { transition: none !important; animation: none !important; } }
+
     /* ================= SIDE BAR & LAYOUT ================= */
     #app { min-height: 100vh; }
     .sb-toggle { width: 40px; height: 40px; padding: 0; margin: 0; border-radius: 9999px; background: var(--ghost-bg);
@@ -10671,7 +10729,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     #konten { min-width: 0; }
     @media (min-width: 900px) {
       body { max-width: none; padding: 0; }
-      body > .topbar, body > h1, body > .sub, body > #gate { max-width: 400px; margin-left: auto; margin-right: auto; }
+      body > .topbar, body > h1, body > .sub { max-width: 400px; margin-left: auto; margin-right: auto; }
       body > .topbar { padding-top: 24px; }
       body.app-on > .topbar, body.app-on > h1, body.app-on > .sub { display: none; }
       #sidebar { width: 232px; transform: none; box-shadow: none; z-index: 50; }
@@ -10848,11 +10906,32 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   <h1>Absen SSP - Scan QR</h1>
   <div class="sub">PT Sirla Sirli Puteri</div>
 
-  <div id="gate" class="card">
-    <label for="pin">PIN petugas</label>
-    <input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN">
-    <button id="btnMasuk">Masuk</button>
-    <div id="gateMsg" class="hint"></div>
+  <div id="gate" class="pin-layar">
+    <div class="pin-card" id="pinCard">
+      <div id="pinLogin">
+        <div class="pin-icon">🔒</div>
+        <h1>Masukkan PIN</h1>
+        <p>Ketik 4 angka PIN untuk melanjutkan</p>
+        <div class="pin-stage" id="pinStage">
+          <svg viewBox="0 0 80 80" preserveAspectRatio="xMidYMid meet" style="width:80px;height:80px;left:calc(50% - 40px);top:calc(50% - 40px)">
+            <line x1="0" y1="0" x2="80" y2="80"/><line x1="80" y1="0" x2="0" y2="80"/>
+          </svg>
+          <input class="pin-box" type="password" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Angka 1">
+          <input class="pin-box" type="password" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Angka 2">
+          <input class="pin-box" type="password" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Angka 3">
+          <input class="pin-box" type="password" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Angka 4">
+          <div class="pin-check">✓</div>
+        </div>
+        <button id="btnMasuk" type="button" disabled>Verifikasi PIN</button>
+        <p id="gateMsg" role="alert"></p>
+      </div>
+      <div id="pinDone">
+        <div class="pin-check">✓</div>
+        <h1>Berhasil masuk</h1>
+        <p>PIN benar. Selamat datang!</p>
+        <button id="btnLanjut" type="button">Lanjutkan</button>
+      </div>
+    </div>
   </div>
 
   <div id="app" class="hidden">
@@ -11812,27 +11891,117 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
 
     // ---------- Login & sinkron ----------
-    el('btnMasuk').addEventListener('click', function () {
-      var p = el('pin').value.trim();
-      if (!p) return;
+    var pinBoxes = Array.prototype.slice.call(document.querySelectorAll('#gate .pin-box'));
+    var pinCard = el('pinCard'), pinBtn = el('btnMasuk'), pinMsg = el('gateMsg');
+    var pinSibuk = false;
+
+    function pinNilai() { return pinBoxes.map(function (b) { return b.value; }).join(''); }
+
+    function pinReset(pesan) {
+      pinSibuk = false;
+      pinCard.classList.remove('verifying', 'ok', 'merge', 'success', 'error', 'shake');
+      pinBoxes.forEach(function (b) { b.value = ''; });
+      pinBtn.disabled = true;
+      pinBtn.textContent = 'Verifikasi PIN';
+      pinMsg.innerText = pesan || '';
+      try { pinBoxes[0].focus(); } catch (e) {}
+    }
+
+    function pinIsi(mulai, teks) {
+      var angka = String(teks || '').replace(/\D/g, '').slice(0, 4 - mulai);
+      for (var k = 0; k < angka.length; k++) pinBoxes[mulai + k].value = angka.charAt(k);
+      var fokus = Math.min(mulai + angka.length, 3);
+      try { pinBoxes[fokus].focus(); } catch (e) {}
+      pinBtn.disabled = pinNilai().length < 4;
+      if (!pinBtn.disabled) verifikasiPin();
+    }
+
+    function verifikasiPin() {
+      if (pinSibuk) return;
+      var p = pinNilai();
+      if (p.length !== 4) { pinBtn.disabled = true; return; }
+      pinSibuk = true;
       siapkanBunyi();
-      el('gateMsg').innerText = 'Memeriksa & mengunduh data karyawan...';
+      pinCard.classList.remove('error', 'shake');
+      pinMsg.innerText = '';
+      try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+      pinCard.classList.add('verifying');
+      pinBtn.disabled = true;
+      pinBtn.textContent = 'Memeriksa...';
+      var hasil = null, pesanGagal = '';
       apiPost({ action: 'webSync', pin: p })
         .then(function (r) {
-          if (r && r.status === 'SUKSES') {
-            S.pin = p;
-            terapkanSync(r);
-            simpan();
-            el('pin').value = '';
-            el('gateMsg').innerText = '';
-            tampilApp();
-            flush();
-          } else {
-            el('gateMsg').innerText = (r && r.pesan) || 'PIN salah.';
-          }
+          if (r && r.status === 'SUKSES') hasil = r;
+          else pesanGagal = (r && r.pesan) || 'PIN salah.';
         })
-        .catch(function (err) { el('gateMsg').innerText = 'Gagal terhubung: ' + (err.message || err); });
+        .catch(function (err) { pesanGagal = 'Gagal terhubung: ' + (err.message || err); })
+        .then(function () {
+          pinCard.classList.remove('verifying');
+          if (!hasil) {
+            pinCard.classList.add('error', 'shake');
+            pinMsg.innerText = pesanGagal || 'PIN salah. Coba lagi.';
+            pinBtn.textContent = 'Verifikasi PIN';
+            pinBtn.disabled = true;
+            setTimeout(function () {
+              pinCard.classList.remove('shake', 'error');
+              pinBoxes.forEach(function (b) { b.value = ''; });
+              pinSibuk = false;
+              pinBtn.disabled = true;
+              try { pinBoxes[0].focus(); } catch (e) {}
+            }, 600);
+            return;
+          }
+          S.pin = p;
+          terapkanSync(hasil);
+          simpan();
+          pinMsg.innerText = '';
+          pinCard.classList.add('ok');
+          pinBtn.disabled = false;
+          pinBtn.textContent = '✓ Terverifikasi';
+          setTimeout(function () {
+            pinCard.classList.add('merge');
+            setTimeout(function () { pinCard.classList.add('success'); }, 900);
+          }, 900);
+        });
+    }
+
+    pinBoxes.forEach(function (box, i) {
+      box.addEventListener('input', function () {
+        if (pinSibuk) { box.value = ''; return; }
+        var v = box.value;
+        box.value = '';
+        pinMsg.innerText = '';
+        pinCard.classList.remove('error', 'shake');
+        pinIsi(i, v);
+      });
+      box.addEventListener('keydown', function (e) {
+        if (pinSibuk) { e.preventDefault(); return; }
+        if (e.key === 'Backspace' && !box.value && i) {
+          pinBoxes[i - 1].value = '';
+          pinBoxes[i - 1].focus();
+          pinBtn.disabled = true;
+        } else if (e.key === 'Enter' && pinNilai().length === 4) {
+          e.preventDefault();
+          verifikasiPin();
+        }
+      });
+      box.addEventListener('paste', function (e) {
+        e.preventDefault();
+        if (pinSibuk) return;
+        pinMsg.innerText = '';
+        pinCard.classList.remove('error', 'shake');
+        var teks = '';
+        try { teks = (e.clipboardData || window.clipboardData).getData('text'); } catch (err) {}
+        pinIsi(0, teks);
+      });
+      box.addEventListener('focus', function () { try { box.select(); } catch (e) {} });
     });
+    pinBtn.addEventListener('click', verifikasiPin);
+    el('btnLanjut').addEventListener('click', function () {
+      tampilApp();
+      flush();
+    });
+    try { pinBoxes[0].focus(); } catch (e) {}
 
     function terapkanSync(r) {
       // Simpan selisih jam server vs jam HP. Setelah ini semua waktu dihitung dari offset tsb (tetap jalan offline).
@@ -11925,7 +12094,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       if (typeof tutupSidebar === 'function') tutupSidebar();
       el('app').classList.add('hidden');
       el('gate').classList.remove('hidden');
-      el('gateMsg').innerText = 'PIN salah atau sudah diganti. Masukkan PIN lagi (absen yang belum terkirim tetap aman).';
+      pinReset('PIN salah atau sudah diganti. Masukkan PIN lagi (absen yang belum terkirim tetap aman).');
     }
 
     function tampilApp() {
@@ -18370,8 +18539,8 @@ function ntDeteksiTepi(cv) {
 
         // E. Catatan + tanda tangan
         var tt = r.tandaTangan || {};
-        var tk = tt.kiri || { label: 'Dibuat oleh,', nama: 'Fahmi Zakky', jabatan: 'Admin Proyek' };
-        var tn = tt.kanan || { label: 'Mengetahui,', nama: 'Samsul Khayat', jabatan: 'Direktur' };
+        var tk = tt.kiri || { label: 'Dibuat oleh,', nama: 'Saudagar', jabatan: 'Admin Proyek' };
+        var tn = tt.kanan || { label: 'Mengetahui,', nama: '( ______________________ )', jabatan: 'Direktur' };
         h += '<h3 class="lp-sec">E. Catatan</h3><ol class="lp-note">';
         (r.catatan || []).forEach(function (c) { h += '<li>' + lpEsc(c) + '</li>'; });
         h += '</ol>';
