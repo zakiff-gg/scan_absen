@@ -10834,6 +10834,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     .lp-doc-tbl.lp-doc-wide { min-width: 580px; }
     .lp-doc-tbl.lp-doc-wide-a1 { min-width: 520px; }
     .lp-doc-tbl.lp-doc-wide-c { min-width: 800px; }
+    .lp-doc-tbl.lp-doc-wide-d { min-width: 840px; }
     .lp-doc-tbl th { font-size: 10px; padding: 6px 5px; }
     .lp-doc-tbl td { padding: 5px 5px; line-height: 1.35; }
     .lp-doc .lp-note { font-size: 11.5px; }
@@ -18526,13 +18527,13 @@ function ntDeteksiTepi(cv) {
         if (!(sb.baris || []).length) {
           h += '<div class="lp-empty">Belum ada pekerja pada periode ini.</div>';
         } else {
-          h += '<div class="lp-tblwrap"><table class="lp-tbl lp-doc-tbl lp-doc-wide"><thead><tr><th>No</th><th>Nama</th><th class="r">Hari</th><th class="r">Upah kotor</th><th class="r">Bon</th><th class="r">Upah bersih</th><th class="r">Sisa bon</th></tr></thead><tbody>';
+          h += '<div class="lp-tblwrap"><table class="lp-tbl lp-doc-tbl lp-doc-wide lp-doc-wide-d"><thead><tr><th>No</th><th>Nama</th><th class="r">Hari</th><th class="r">Jam lembur</th><th class="r">Upah kotor</th><th class="r">Bon</th><th class="r">Upah bersih</th><th class="r">Sisa bon</th><th>Keterangan</th></tr></thead><tbody>';
           sb.baris.forEach(function (x) {
             var kotor = (x.tanpaTarif && x.upahKotor <= 0) ? 'belum ada tarif' : lpRp(x.upahKotor);
-            h += '<tr><td class="c">' + lpNum(x.no, 0) + '</td><td class="nm">' + lpEsc(x.namaTampil) + '</td><td class="r">' + lpNum(x.hari, 2) + '</td><td class="r">' + lpEsc(kotor) + '</td><td class="r">' + lpRpStrip(x.bon) + '</td><td class="r">' + lpRp(x.upahBersih) + '</td><td class="r">' + lpRpStrip(x.sisaBon) + '</td></tr>';
+            h += '<tr><td class="c">' + lpNum(x.no, 0) + '</td><td class="nm">' + lpEsc(x.namaTampil) + '</td><td class="r">' + lpNum(x.hari, 2) + '</td><td class="r">' + lpNumStrip(x.jamLembur || 0, 2) + '</td><td class="r">' + lpEsc(kotor) + '</td><td class="r">' + lpRpStrip(x.bon) + '</td><td class="r">' + lpRp(x.upahBersih) + '</td><td class="r">' + lpRpStrip(x.sisaBon) + '</td><td>' + lpEsc(x.keterangan || '') + '</td></tr>';
           });
           var sbt = sb.total || {};
-          h += '<tr class="tot"><td></td><td>Total</td><td class="r">' + lpNum(sbt.hari || 0, 2) + '</td><td class="r">' + lpRp(sbt.upahKotor) + '</td><td class="r">' + lpRp(sbt.bon) + '</td><td class="r">' + lpRp(sbt.upahBersih) + '</td><td class="r">' + lpRp(sbt.sisaBon) + '</td></tr>';
+          h += '<tr class="tot"><td></td><td>Total</td><td class="r">' + lpNum(sbt.hari || 0, 2) + '</td><td class="r">' + lpNumStrip(sbt.jamLembur || 0, 2) + '</td><td class="r">' + lpRp(sbt.upahKotor) + '</td><td class="r">' + lpRp(sbt.bon) + '</td><td class="r">' + lpRp(sbt.upahBersih) + '</td><td class="r">' + lpRp(sbt.sisaBon) + '</td><td></td></tr>';
           h += '</tbody></table></div>';
         }
         (sb.catatan || []).forEach(function (c) { h += '<p class="lp-note">' + lpEsc(c) + '</p>'; });
@@ -18595,12 +18596,12 @@ function ntDeteksiTepi(cv) {
         rows.push([]);
         var sb = r.upahSetelahBon || { baris: [], total: {} };
         rows.push(['D. UPAH SETELAH DIKURANGI BON']);
-        rows.push(['No', 'Nama', 'Hari', 'Upah kotor', 'Bon', 'Upah bersih', 'Sisa bon']);
+        rows.push(['No', 'Nama', 'Hari', 'Jam lembur', 'Upah kotor', 'Bon', 'Upah bersih', 'Sisa bon', 'Keterangan']);
         (sb.baris || []).forEach(function (x) {
           var kotor = (x.tanpaTarif && x.upahKotor <= 0) ? 'belum ada tarif' : lpCsvNum(x.upahKotor);
-          rows.push([x.no, x.namaTampil, lpCsvNum(x.hari), kotor, lpCsvNum(x.bon), lpCsvNum(x.upahBersih), lpCsvNum(x.sisaBon)]);
+          rows.push([x.no, x.namaTampil, lpCsvNum(x.hari), lpCsvNum(x.jamLembur), kotor, lpCsvNum(x.bon), lpCsvNum(x.upahBersih), lpCsvNum(x.sisaBon), x.keterangan || '']);
         });
-        rows.push(['', 'Total', lpCsvNum((sb.total || {}).hari), lpCsvNum((sb.total || {}).upahKotor), lpCsvNum((sb.total || {}).bon), lpCsvNum((sb.total || {}).upahBersih), lpCsvNum((sb.total || {}).sisaBon)]);
+        rows.push(['', 'Total', lpCsvNum((sb.total || {}).hari), lpCsvNum((sb.total || {}).jamLembur), lpCsvNum((sb.total || {}).upahKotor), lpCsvNum((sb.total || {}).bon), lpCsvNum((sb.total || {}).upahBersih), lpCsvNum((sb.total || {}).sisaBon), '']);
         rows.push([]);
         rows.push(['E. CATATAN']);
         (r.catatan || []).forEach(function (c, i) { rows.push([i + 1, c]); });
