@@ -10834,11 +10834,15 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     .lp-doc-tbl.lp-doc-wide { min-width: 580px; }
     .lp-doc-tbl.lp-doc-wide-a1 { min-width: 520px; }
     .lp-doc-tbl.lp-doc-wide-c { min-width: 800px; }
-    .lp-doc-tbl.lp-doc-wide-d { min-width: 840px; }
+    .lp-doc-tbl.lp-doc-wide-d { min-width: 720px; }
     .lp-doc-tbl th { font-size: 10px; padding: 6px 5px; }
     .lp-doc-tbl td { padding: 5px 5px; line-height: 1.35; }
+    .lp-tbl.lp-pivot { width: auto; min-width: 100%; }
+    .lp-doc-tbl.lp-pivot th, .lp-doc-tbl.lp-pivot td { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
     .lp-doc .lp-note { font-size: 11.5px; }
     .lp-doc ol.lp-note { margin-top: 4px; }
+    .lp-catatan-box { margin-top: 20px; min-height: 110px; border: 1px solid var(--line2); border-radius: 8px; padding: 10px 12px; page-break-inside: avoid; }
+    .lp-catatan-cap { font-size: 11px; font-weight: 600; color: var(--soft); }
     .lp-doc-sign { margin-top: 22px; }
     .lp-doc-foot { margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--line); text-align: center; font-size: 10.5px; color: var(--soft); }
 
@@ -10868,6 +10872,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       #halLaporan .lp-tv, #halLaporan .lp-term, #halLaporan .lp-tkhead { background: #fff !important; border-color: #cfcfcf !important; }
       #halLaporan .lp-tbl tr.tot td, #halLaporan .lp-row.tot, #halLaporan .lp-callout { background: #f2f2f2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       #halLaporan .lp-tbl td, #halLaporan .lp-tbl th { border-color: #cfcfcf !important; color: #000 !important; }
+      #halLaporan .lp-catatan-box { border-color: #999 !important; }
       #halLaporan .lp-rep-sub, #halLaporan .lp-note, #halLaporan .lp-row .l small, #halLaporan .lp-row .r small, #halLaporan .lp-tbl td small, #halLaporan .lp-tv .meta, #halLaporan .lp-sign .jab,
       #halLaporan .lp-tagline, #halLaporan .lp-doc-meta, #halLaporan .lp-doc-foot { color: #444 !important; }
       #halLaporan .lp-rep-sub b { color: #000 !important; }
@@ -18493,13 +18498,29 @@ function ntDeteksiTepi(cv) {
         h += '<tr><td><b>Total bon dalam periode</b></td><td class="r"><b>' + lpRp(rb.totalBon) + '</b></td></tr>';
         h += '<tr><td>Jumlah transaksi / penerima</td><td class="r">' + lpNum(rb.jumlahTransaksi || 0, 0) + ' transaksi / ' + lpNum(rb.jumlahPenerima || 0, 0) + ' orang</td></tr>';
         h += '</tbody></table></div>';
-        if ((rb.baris || []).length) {
-          h += '<div class="lp-tblwrap"><table class="lp-tbl lp-doc-tbl lp-doc-wide"><thead><tr><th>No</th><th>Nama</th><th class="r">Saldo bawaan</th><th class="r">Bon baru</th><th class="r">Total bon</th></tr></thead><tbody>';
-          rb.baris.forEach(function (x) {
-            h += '<tr><td class="c">' + lpNum(x.no, 0) + '</td><td class="nm">' + lpEsc(x.nama) + '</td><td class="r">' + lpRpStrip(x.saldoBawaan) + '</td><td class="r">' + lpRpStrip(x.bonBaru) + '</td><td class="r">' + lpRpStrip(x.total) + '</td></tr>';
+        var rpv = rb.pivot;
+        if (!rpv || !(rpv.baris || []).length) {
+          // Cadangan bila data pivot belum ada: tampilkan per penerima tanpa kolom tanggal.
+          rpv = {
+            kolom: [],
+            baris: (rb.baris || []).map(function (x) { return { nama: x.nama, saldoBawaan: x.saldoBawaan, perTanggal: {}, jumlah: x.total }; }),
+            total: { saldoBawaan: (rb.total || {}).saldoBawaan || 0, perTanggal: {}, jumlah: (rb.total || {}).total || 0 }
+          };
+        }
+        if ((rpv.baris || []).length) {
+          var rpk = rpv.kolom || [];
+          h += '<div class="lp-tblwrap"><table class="lp-tbl lp-doc-tbl lp-pivot"><thead><tr><th>Nama</th><th class="r">Bon Periode sebelumnya</th>';
+          rpk.forEach(function (k) { h += '<th class="r">' + lpEsc(k.label) + '</th>'; });
+          h += '<th class="r">Jumlah</th></tr></thead><tbody>';
+          rpv.baris.forEach(function (x) {
+            h += '<tr><td class="nm">' + lpEsc(x.nama) + '</td><td class="r">' + lpRpStrip(x.saldoBawaan) + '</td>';
+            rpk.forEach(function (k) { h += '<td class="r">' + lpRpStrip((x.perTanggal || {})[k.tanggal] || 0) + '</td>'; });
+            h += '<td class="r"><b>' + lpRpStrip(x.jumlah) + '</b></td></tr>';
           });
-          var rbt = rb.total || {};
-          h += '<tr class="tot"><td></td><td>Total</td><td class="r">' + lpRpStrip(rbt.saldoBawaan) + '</td><td class="r">' + lpRpStrip(rbt.bonBaru) + '</td><td class="r">' + lpRpStrip(rbt.total) + '</td></tr>';
+          var rpvt = rpv.total || {};
+          h += '<tr class="tot"><td>Total</td><td class="r">' + lpRpStrip(rpvt.saldoBawaan) + '</td>';
+          rpk.forEach(function (k) { h += '<td class="r">' + lpRpStrip((rpvt.perTanggal || {})[k.tanggal] || 0) + '</td>'; });
+          h += '<td class="r">' + lpRpStrip(rpvt.jumlah) + '</td></tr>';
           h += '</tbody></table></div>';
         } else {
           h += '<div class="lp-empty">Tidak ada bon pada periode ini.</div>';
@@ -18527,24 +18548,22 @@ function ntDeteksiTepi(cv) {
         if (!(sb.baris || []).length) {
           h += '<div class="lp-empty">Belum ada pekerja pada periode ini.</div>';
         } else {
-          h += '<div class="lp-tblwrap"><table class="lp-tbl lp-doc-tbl lp-doc-wide lp-doc-wide-d"><thead><tr><th>No</th><th>Nama</th><th class="r">Hari</th><th class="r">Jam lembur</th><th class="r">Upah kotor</th><th class="r">Bon</th><th class="r">Upah bersih</th><th class="r">Sisa bon</th><th>Keterangan</th></tr></thead><tbody>';
+          h += '<div class="lp-tblwrap"><table class="lp-tbl lp-doc-tbl lp-doc-wide lp-doc-wide-d"><thead><tr><th>No</th><th>Nama</th><th class="r">Hari</th><th class="r">Jam lembur</th><th class="r">Upah kotor</th><th class="r">Bon</th><th class="r">Upah bersih</th><th class="r">Sisa bon</th></tr></thead><tbody>';
           sb.baris.forEach(function (x) {
             var kotor = (x.tanpaTarif && x.upahKotor <= 0) ? 'belum ada tarif' : lpRp(x.upahKotor);
-            h += '<tr><td class="c">' + lpNum(x.no, 0) + '</td><td class="nm">' + lpEsc(x.namaTampil) + '</td><td class="r">' + lpNum(x.hari, 2) + '</td><td class="r">' + lpNumStrip(x.jamLembur || 0, 2) + '</td><td class="r">' + lpEsc(kotor) + '</td><td class="r">' + lpRpStrip(x.bon) + '</td><td class="r">' + lpRp(x.upahBersih) + '</td><td class="r">' + lpRpStrip(x.sisaBon) + '</td><td>' + lpEsc(x.keterangan || '') + '</td></tr>';
+            h += '<tr><td class="c">' + lpNum(x.no, 0) + '</td><td class="nm">' + lpEsc(x.namaTampil) + '</td><td class="r">' + lpNum(x.hari, 2) + (x.pengambilanGantungan ? '*' : '') + '</td><td class="r">' + lpNumStrip(x.jamLembur || 0, 2) + '</td><td class="r">' + lpEsc(kotor) + '</td><td class="r">' + lpRpStrip(x.bon) + '</td><td class="r">' + lpRp(x.upahBersih) + '</td><td class="r">' + lpRpStrip(x.sisaBon) + '</td></tr>';
           });
           var sbt = sb.total || {};
-          h += '<tr class="tot"><td></td><td>Total</td><td class="r">' + lpNum(sbt.hari || 0, 2) + '</td><td class="r">' + lpNumStrip(sbt.jamLembur || 0, 2) + '</td><td class="r">' + lpRp(sbt.upahKotor) + '</td><td class="r">' + lpRp(sbt.bon) + '</td><td class="r">' + lpRp(sbt.upahBersih) + '</td><td class="r">' + lpRp(sbt.sisaBon) + '</td><td></td></tr>';
+          h += '<tr class="tot"><td></td><td>Total</td><td class="r">' + lpNum(sbt.hari || 0, 2) + '</td><td class="r">' + lpNumStrip(sbt.jamLembur || 0, 2) + '</td><td class="r">' + lpRp(sbt.upahKotor) + '</td><td class="r">' + lpRp(sbt.bon) + '</td><td class="r">' + lpRp(sbt.upahBersih) + '</td><td class="r">' + lpRp(sbt.sisaBon) + '</td></tr>';
           h += '</tbody></table></div>';
         }
         (sb.catatan || []).forEach(function (c) { h += '<p class="lp-note">' + lpEsc(c) + '</p>'; });
 
-        // E. Catatan + tanda tangan
+        // Kotak catatan untuk ditulis tangan (menggantikan E. Catatan) + tanda tangan
         var tt = r.tandaTangan || {};
         var tk = tt.kiri || { label: 'Dibuat oleh,', nama: 'Fahmi Zakky', jabatan: 'Admin Proyek' };
         var tn = tt.kanan || { label: 'Mengetahui,', nama: 'Samsul Khayat', jabatan: 'Direktur' };
-        h += '<h3 class="lp-sec">E. Catatan</h3><ol class="lp-note">';
-        (r.catatan || []).forEach(function (c) { h += '<li>' + lpEsc(c) + '</li>'; });
-        h += '</ol>';
+        h += '<div class="lp-catatan-box"><div class="lp-catatan-cap">Catatan</div></div>';
         h += '<div class="lp-sign lp-doc-sign">' +
              '<div><div>' + lpEsc(tk.label) + '</div><div class="nm">' + lpEsc(tk.nama) + '</div>' + (tk.jabatan ? '<div class="jab">' + lpEsc(tk.jabatan) + '</div>' : '') + '</div>' +
              '<div><div>' + lpEsc(tn.label) + '</div><div class="nm">' + lpEsc(tn.nama) + '</div>' + (tn.jabatan ? '<div class="jab">' + lpEsc(tn.jabatan) + '</div>' : '') + '</div>' +
@@ -18584,9 +18603,32 @@ function ntDeteksiTepi(cv) {
         rows.push(['Total bon dalam periode', lpCsvNum(rb.totalBon)]);
         rows.push(['Jumlah transaksi / penerima', lpCsvNum(rb.jumlahTransaksi) + ' transaksi / ' + lpCsvNum(rb.jumlahPenerima) + ' orang']);
         rows.push([]);
-        rows.push(['No', 'Nama', 'Saldo bawaan', 'Bon baru', 'Total bon']);
-        (rb.baris || []).forEach(function (x) { rows.push([x.no, x.nama, lpCsvNum(x.saldoBawaan), lpCsvNum(x.bonBaru), lpCsvNum(x.total)]); });
-        rows.push(['', 'Total', lpCsvNum((rb.total || {}).saldoBawaan), lpCsvNum((rb.total || {}).bonBaru), lpCsvNum((rb.total || {}).total)]);
+        var rpv = rb.pivot;
+        if (!rpv || !(rpv.baris || []).length) {
+          rpv = {
+            kolom: [],
+            baris: (rb.baris || []).map(function (x) { return { nama: x.nama, saldoBawaan: x.saldoBawaan, perTanggal: {}, jumlah: x.total }; }),
+            total: { saldoBawaan: (rb.total || {}).saldoBawaan || 0, perTanggal: {}, jumlah: (rb.total || {}).total || 0 }
+          };
+        }
+        if ((rpv.baris || []).length) {
+          var rpk = rpv.kolom || [];
+          var headPivot = ['Nama', 'Bon Periode sebelumnya'];
+          rpk.forEach(function (k) { headPivot.push(k.label); });
+          headPivot.push('Jumlah');
+          rows.push(headPivot);
+          rpv.baris.forEach(function (x) {
+            var rowPivot = [x.nama, lpCsvNum(x.saldoBawaan)];
+            rpk.forEach(function (k) { rowPivot.push(lpCsvNum((x.perTanggal || {})[k.tanggal] || 0)); });
+            rowPivot.push(lpCsvNum(x.jumlah));
+            rows.push(rowPivot);
+          });
+          var rpvt = rpv.total || {};
+          var totPivot = ['Total', lpCsvNum(rpvt.saldoBawaan)];
+          rpk.forEach(function (k) { totPivot.push(lpCsvNum((rpvt.perTanggal || {})[k.tanggal] || 0)); });
+          totPivot.push(lpCsvNum(rpvt.jumlah));
+          rows.push(totPivot);
+        }
         rows.push([]);
         var up = r.upahProyek || { baris: [], total: {} };
         rows.push(['C. PENGELUARAN UPAH PER PROJECT']);
@@ -18596,15 +18638,13 @@ function ntDeteksiTepi(cv) {
         rows.push([]);
         var sb = r.upahSetelahBon || { baris: [], total: {} };
         rows.push(['D. UPAH SETELAH DIKURANGI BON']);
-        rows.push(['No', 'Nama', 'Hari', 'Jam lembur', 'Upah kotor', 'Bon', 'Upah bersih', 'Sisa bon', 'Keterangan']);
+        rows.push(['No', 'Nama', 'Hari', 'Jam lembur', 'Upah kotor', 'Bon', 'Upah bersih', 'Sisa bon']);
         (sb.baris || []).forEach(function (x) {
           var kotor = (x.tanpaTarif && x.upahKotor <= 0) ? 'belum ada tarif' : lpCsvNum(x.upahKotor);
-          rows.push([x.no, x.namaTampil, lpCsvNum(x.hari), lpCsvNum(x.jamLembur), kotor, lpCsvNum(x.bon), lpCsvNum(x.upahBersih), lpCsvNum(x.sisaBon), x.keterangan || '']);
+          rows.push([x.no, x.namaTampil, lpCsvNum(x.hari) + (x.pengambilanGantungan ? '*' : ''), lpCsvNum(x.jamLembur), kotor, lpCsvNum(x.bon), lpCsvNum(x.upahBersih), lpCsvNum(x.sisaBon)]);
         });
-        rows.push(['', 'Total', lpCsvNum((sb.total || {}).hari), lpCsvNum((sb.total || {}).jamLembur), lpCsvNum((sb.total || {}).upahKotor), lpCsvNum((sb.total || {}).bon), lpCsvNum((sb.total || {}).upahBersih), lpCsvNum((sb.total || {}).sisaBon), '']);
+        rows.push(['', 'Total', lpCsvNum((sb.total || {}).hari), lpCsvNum((sb.total || {}).jamLembur), lpCsvNum((sb.total || {}).upahKotor), lpCsvNum((sb.total || {}).bon), lpCsvNum((sb.total || {}).upahBersih), lpCsvNum((sb.total || {}).sisaBon)]);
         rows.push([]);
-        rows.push(['E. CATATAN']);
-        (r.catatan || []).forEach(function (c, i) { rows.push([i + 1, c]); });
         return lpCsv(rows);
       }
       function lpCetakPeriode() {
