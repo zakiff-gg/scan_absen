@@ -18498,16 +18498,19 @@ function ntDeteksiTepi(cv) {
         h += '<tr><td><b>Total bon dalam periode</b></td><td class="r"><b>' + lpRp(rb.totalBon) + '</b></td></tr>';
         h += '<tr><td>Jumlah transaksi / penerima</td><td class="r">' + lpNum(rb.jumlahTransaksi || 0, 0) + ' transaksi / ' + lpNum(rb.jumlahPenerima || 0, 0) + ' orang</td></tr>';
         h += '</tbody></table></div>';
-        var rpv = rb.pivot;
-        if (!rpv || !(rpv.baris || []).length) {
-          // Cadangan bila data pivot belum ada: tampilkan per penerima tanpa kolom tanggal.
-          rpv = {
-            kolom: [],
-            baris: (rb.baris || []).map(function (x) { return { nama: x.nama, saldoBawaan: x.saldoBawaan, perTanggal: {}, jumlah: x.total }; }),
-            total: { saldoBawaan: (rb.total || {}).saldoBawaan || 0, perTanggal: {}, jumlah: (rb.total || {}).total || 0 }
-          };
+        if ((rb.baris || []).length) {
+          h += '<div class="lp-tblwrap"><table class="lp-tbl lp-doc-tbl lp-doc-wide"><thead><tr><th>No</th><th>Nama</th><th class="r">Saldo bawaan</th><th class="r">Bon baru</th><th class="r">Total bon</th></tr></thead><tbody>';
+          rb.baris.forEach(function (x) {
+            h += '<tr><td class="c">' + lpNum(x.no, 0) + '</td><td class="nm">' + lpEsc(x.nama) + '</td><td class="r">' + lpRpStrip(x.saldoBawaan) + '</td><td class="r">' + lpRpStrip(x.bonBaru) + '</td><td class="r">' + lpRpStrip(x.total) + '</td></tr>';
+          });
+          var rbt = rb.total || {};
+          h += '<tr class="tot"><td></td><td>Total</td><td class="r">' + lpRpStrip(rbt.saldoBawaan) + '</td><td class="r">' + lpRpStrip(rbt.bonBaru) + '</td><td class="r">' + lpRpStrip(rbt.total) + '</td></tr>';
+          h += '</tbody></table></div>';
+        } else {
+          h += '<div class="lp-empty">Tidak ada bon pada periode ini.</div>';
         }
-        if ((rpv.baris || []).length) {
+        var rpv = rb.pivot;
+        if (rpv && (rpv.baris || []).length) {
           var rpk = rpv.kolom || [];
           h += '<div class="lp-tblwrap"><table class="lp-tbl lp-doc-tbl lp-pivot"><thead><tr><th>Nama</th><th class="r">Bon Periode sebelumnya</th>';
           rpk.forEach(function (k) { h += '<th class="r">' + lpEsc(k.label) + '</th>'; });
@@ -18522,8 +18525,6 @@ function ntDeteksiTepi(cv) {
           rpk.forEach(function (k) { h += '<td class="r">' + lpRpStrip((rpvt.perTanggal || {})[k.tanggal] || 0) + '</td>'; });
           h += '<td class="r">' + lpRpStrip(rpvt.jumlah) + '</td></tr>';
           h += '</tbody></table></div>';
-        } else {
-          h += '<div class="lp-empty">Tidak ada bon pada periode ini.</div>';
         }
 
         // C. Upah per Project
@@ -18603,15 +18604,12 @@ function ntDeteksiTepi(cv) {
         rows.push(['Total bon dalam periode', lpCsvNum(rb.totalBon)]);
         rows.push(['Jumlah transaksi / penerima', lpCsvNum(rb.jumlahTransaksi) + ' transaksi / ' + lpCsvNum(rb.jumlahPenerima) + ' orang']);
         rows.push([]);
+        rows.push(['No', 'Nama', 'Saldo bawaan', 'Bon baru', 'Total bon']);
+        (rb.baris || []).forEach(function (x) { rows.push([x.no, x.nama, lpCsvNum(x.saldoBawaan), lpCsvNum(x.bonBaru), lpCsvNum(x.total)]); });
+        rows.push(['', 'Total', lpCsvNum((rb.total || {}).saldoBawaan), lpCsvNum((rb.total || {}).bonBaru), lpCsvNum((rb.total || {}).total)]);
+        rows.push([]);
         var rpv = rb.pivot;
-        if (!rpv || !(rpv.baris || []).length) {
-          rpv = {
-            kolom: [],
-            baris: (rb.baris || []).map(function (x) { return { nama: x.nama, saldoBawaan: x.saldoBawaan, perTanggal: {}, jumlah: x.total }; }),
-            total: { saldoBawaan: (rb.total || {}).saldoBawaan || 0, perTanggal: {}, jumlah: (rb.total || {}).total || 0 }
-          };
-        }
-        if ((rpv.baris || []).length) {
+        if (rpv && (rpv.baris || []).length) {
           var rpk = rpv.kolom || [];
           var headPivot = ['Nama', 'Bon Periode sebelumnya'];
           rpk.forEach(function (k) { headPivot.push(k.label); });
@@ -18628,8 +18626,8 @@ function ntDeteksiTepi(cv) {
           rpk.forEach(function (k) { totPivot.push(lpCsvNum((rpvt.perTanggal || {})[k.tanggal] || 0)); });
           totPivot.push(lpCsvNum(rpvt.jumlah));
           rows.push(totPivot);
+          rows.push([]);
         }
-        rows.push([]);
         var up = r.upahProyek || { baris: [], total: {} };
         rows.push(['C. PENGELUARAN UPAH PER PROJECT']);
         rows.push(['Project', 'Pekerja', 'Hari', 'Lembur (jam)', 'Upah harian', 'Upah lembur', 'Total upah', '%']);
