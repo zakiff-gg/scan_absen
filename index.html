@@ -11616,9 +11616,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           <div class="lp-acts">
             <button id="lpPeriodePdf" type="button">Unduh PDF</button>
             <button id="lpPeriodeCetak" type="button" class="ghost">Cetak</button>
-            <button id="lpPeriodeCsv" type="button" class="ghost">Unduh CSV</button>
+            <button id="lpPeriodeExcel" type="button" class="ghost">Unduh Excel</button>
           </div>
           <div id="lpPeriodePdfStatus" class="hint"></div>
+          <div id="lpPeriodeExcelStatus" class="hint"></div>
         </div>
         <div id="lpPeriodeHasil"></div>
       </div>
@@ -11633,9 +11634,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           <div class="lp-acts">
             <button id="lpProyekPdf" type="button">Unduh PDF</button>
             <button id="lpProyekCetak" type="button" class="ghost">Cetak</button>
-            <button id="lpProyekCsv" type="button" class="ghost">Unduh CSV</button>
+            <button id="lpProyekExcel" type="button" class="ghost">Unduh Excel</button>
           </div>
           <div id="lpProjectPdfStatus" class="hint"></div>
+          <div id="lpProjectExcelStatus" class="hint"></div>
         </div>
 
         <div id="lpProjectHasil"></div>
@@ -18274,7 +18276,7 @@ function ntDeteksiTepi(cv) {
       var L = {
         siap: false, tab: 'periode', seqPeriode: 0, seqProject: 0, projectDimuat: false,
         periode: null, project: null, daftarProyek: [], proyekDipilih: '',
-        sibukPdf: false, sibukPdfProject: false, sibukPgl: false, pglEditId: '',
+        sibukPdf: false, sibukPdfProject: false, sibukExcel: false, sibukExcelProject: false, sibukPgl: false, pglEditId: '',
         tpEvent: false, tpSeq: 0, tpProyekDipilih: '', sibukTp: false
       };
 
@@ -18355,39 +18357,16 @@ function ntDeteksiTepi(cv) {
       }
       function lpStatus(teks) { lp('lpStatus').innerText = teks || ''; }
 
-      // ---------- CSV & PDF ----------
-      function lpCsvCell(v) {
-        var s = String(v === null || v === undefined ? '' : v);
-        if (/[";\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
-        return s;
-      }
-      function lpCsv(rows) {
-        return rows.map(function (r) { return r.map(lpCsvCell).join(';'); }).join('\r\n') + '\r\n';
-      }
-      function lpCsvNum(n) { n = Number(n); if (!isFinite(n)) n = 0; return String(Math.round(n * 100) / 100); }
-      function lpCsvPersen(x) { x = Number(x); if (!isFinite(x)) x = 0; return (x * 100).toFixed(2).replace('.', ',') + '%'; }
-      function lpUnduhCsv(nama, teks) {
-        try {
-          var blob = new Blob(['\ufeff' + teks], { type: 'text/csv;charset=utf-8' });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url; a.download = nama;
-          document.body.appendChild(a); a.click();
-          setTimeout(function () {
-            try { document.body.removeChild(a); } catch (e) {}
-            try { URL.revokeObjectURL(url); } catch (e2) {}
-          }, 600);
-        } catch (e) { toast('err', 'Gagal mengunduh CSV', lpPesanErr(e), 3500); }
-      }
-      function lpUnduhPdf(base64, nama, mime) {
+      // ---------- Unduh berkas (PDF / Excel) ----------
+      function lpUnduhBiner(base64, nama, mime) {
         var bin = atob(String(base64 || ''));
         var len = bin.length;
         var bytes = new Uint8Array(len);
         for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-        var blob = new Blob([bytes], { type: mime || 'application/pdf' });
+        var blob = new Blob([bytes], { type: mime || 'application/octet-stream' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
-        a.href = url; a.download = nama || 'Laporan.pdf';
+        a.href = url; a.download = nama || 'Laporan';
         document.body.appendChild(a); a.click();
         setTimeout(function () {
           try { document.body.removeChild(a); } catch (e) {}
@@ -18425,6 +18404,7 @@ function ntDeteksiTepi(cv) {
         var seq = ++L.seqPeriode;
         lpStatus('Memuat laporan periode...');
         lp('lpPeriodePdfStatus').innerText = '';
+        lp('lpPeriodeExcelStatus').innerText = '';
         lpApi({ action: 'webLaporanPeriode', dari: dari, sampai: sampai }, 120000).then(function (r) {
           if (seq !== L.seqPeriode) return;
           if (!r || r.status !== 'SUKSES') {
@@ -18573,86 +18553,38 @@ function ntDeteksiTepi(cv) {
         h += '</div>';
         lp('lpPeriodeHasil').innerHTML = h;
       }
-      function lpCsvPeriode(r) {
-        var rows = [];
-        rows.push(['LAPORAN ABSENSI, BON DAN UPAH']);
-        rows.push([r.perusahaan || 'PT. SIRLA SIRLI PUTERI (PT. SSP)']);
-        rows.push([r.periodeTeks || '']);
-        rows.push([r.metaTeks || '']);
-        rows.push([]);
-        rows.push(['RINGKASAN']);
-        rows.push(['Uraian', 'Jumlah']);
-        (r.ringkasanBaris || []).forEach(function (x) { rows.push([x.uraian, x.jumlah]); });
-        rows.push([]);
-        var kh = r.kehadiranHarian || { baris: [], total: {} };
-        rows.push(['A.1 KEHADIRAN HARIAN']);
-        rows.push(['Tanggal', 'Pekerja hadir', 'Telat masuk', 'Jam lembur']);
-        (kh.baris || []).forEach(function (x) { rows.push([x.tanggalTeks, lpCsvNum(x.pekerjaHadir), lpCsvNum(x.telat), lpCsvNum(x.jamLembur)]); });
-        rows.push(['Total', lpCsvNum((kh.total || {}).pekerjaHadir), lpCsvNum((kh.total || {}).telat), lpCsvNum((kh.total || {}).jamLembur)]);
-        rows.push([]);
-        var kp = r.kehadiranPekerja || { baris: [], total: {} };
-        rows.push(['A.2 KEHADIRAN PER PEKERJA']);
-        rows.push(['No', 'Nama', 'Proyek (jumlah hari)', 'Hari hadir', 'Telat', 'Lembur (jam)']);
-        (kp.baris || []).forEach(function (x) { rows.push([x.no, x.namaTampil, x.proyekTeks, lpCsvNum(x.hari), lpCsvNum(x.telat), lpCsvNum(x.jamLembur)]); });
-        rows.push(['', 'Total', '', lpCsvNum((kp.total || {}).hari), lpCsvNum((kp.total || {}).telat), lpCsvNum((kp.total || {}).jamLembur)]);
-        rows.push([]);
-        var rb = r.rekapBon || { baris: [], total: {} };
-        rows.push(['B. REKAP BON']);
-        rows.push(['Uraian', 'Jumlah']);
-        rows.push([rb.labelBawaan || 'Saldo bawaan periode lalu', lpCsvNum(rb.saldoBawaan)]);
-        rows.push([rb.labelBaru || 'Bon baru yang dicairkan pada periode', lpCsvNum(rb.bonBaru)]);
-        rows.push(['Total bon dalam periode', lpCsvNum(rb.totalBon)]);
-        rows.push(['Jumlah transaksi / penerima', lpCsvNum(rb.jumlahTransaksi) + ' transaksi / ' + lpCsvNum(rb.jumlahPenerima) + ' orang']);
-        rows.push([]);
-        rows.push(['No', 'Nama', 'Saldo bawaan', 'Bon baru', 'Total bon']);
-        (rb.baris || []).forEach(function (x) { rows.push([x.no, x.nama, lpCsvNum(x.saldoBawaan), lpCsvNum(x.bonBaru), lpCsvNum(x.total)]); });
-        rows.push(['', 'Total', lpCsvNum((rb.total || {}).saldoBawaan), lpCsvNum((rb.total || {}).bonBaru), lpCsvNum((rb.total || {}).total)]);
-        rows.push([]);
-        var rpv = rb.pivot;
-        if (rpv && (rpv.baris || []).length) {
-          var rpk = rpv.kolom || [];
-          var headPivot = ['Nama', 'Bon Periode sebelumnya'];
-          rpk.forEach(function (k) { headPivot.push(k.label); });
-          headPivot.push('Jumlah');
-          rows.push(headPivot);
-          rpv.baris.forEach(function (x) {
-            var rowPivot = [x.nama, lpCsvNum(x.saldoBawaan)];
-            rpk.forEach(function (k) { rowPivot.push(lpCsvNum((x.perTanggal || {})[k.tanggal] || 0)); });
-            rowPivot.push(lpCsvNum(x.jumlah));
-            rows.push(rowPivot);
-          });
-          var rpvt = rpv.total || {};
-          var totPivot = ['Total', lpCsvNum(rpvt.saldoBawaan)];
-          rpk.forEach(function (k) { totPivot.push(lpCsvNum((rpvt.perTanggal || {})[k.tanggal] || 0)); });
-          totPivot.push(lpCsvNum(rpvt.jumlah));
-          rows.push(totPivot);
-          rows.push([]);
-        }
-        var up = r.upahProyek || { baris: [], total: {} };
-        rows.push(['C. PENGELUARAN UPAH PER PROJECT']);
-        rows.push(['Project', 'Pekerja', 'Hari', 'Lembur (jam)', 'Upah harian', 'Upah lembur', 'Total upah', '%']);
-        (up.baris || []).forEach(function (x) { rows.push([x.proyek, lpCsvNum(x.pekerja), lpCsvNum(x.hari), lpCsvNum(x.jamLembur), lpCsvNum(x.upahHarian), lpCsvNum(x.upahLembur), lpCsvNum(x.total), lpCsvPersen(x.persen)]); });
-        rows.push(['Total', lpCsvNum((up.total || {}).pekerja), lpCsvNum((up.total || {}).hari), lpCsvNum((up.total || {}).jamLembur), lpCsvNum((up.total || {}).upahHarian), lpCsvNum((up.total || {}).upahLembur), lpCsvNum((up.total || {}).total), lpCsvPersen((up.total || {}).persen)]);
-        rows.push([]);
-        var sb = r.upahSetelahBon || { baris: [], total: {} };
-        rows.push(['D. UPAH SETELAH DIKURANGI BON']);
-        rows.push(['No', 'Nama', 'Hari', 'Jam lembur', 'Upah kotor', 'Bon', 'Upah bersih', 'Sisa bon']);
-        (sb.baris || []).forEach(function (x) {
-          var kotor = (x.tanpaTarif && x.upahKotor <= 0) ? 'belum ada tarif' : lpCsvNum(x.upahKotor);
-          rows.push([x.no, x.namaTampil, lpCsvNum(x.hari) + (x.pengambilanGantungan ? '*' : ''), lpCsvNum(x.jamLembur), kotor, lpCsvNum(x.bon), lpCsvNum(x.upahBersih), lpCsvNum(x.sisaBon)]);
-        });
-        rows.push(['', 'Total', lpCsvNum((sb.total || {}).hari), lpCsvNum((sb.total || {}).jamLembur), lpCsvNum((sb.total || {}).upahKotor), lpCsvNum((sb.total || {}).bon), lpCsvNum((sb.total || {}).upahBersih), lpCsvNum((sb.total || {}).sisaBon)]);
-        rows.push([]);
-        return lpCsv(rows);
-      }
       function lpCetakPeriode() {
         if (!L.periode) { toast('warn', 'Belum ada laporan', '', 2500); return; }
         window.print();
       }
-      function lpCsvPeriodeKlik() {
+      function lpExcelPeriodeKlik() {
         if (!L.periode) { toast('warn', 'Belum ada laporan', '', 2500); return; }
-        lpUnduhCsv('Laporan-Periode-' + L.periode.dari + '_sd_' + L.periode.sampai + '.csv', lpCsvPeriode(L.periode));
-        toast('ok', 'CSV diunduh', 'Laporan periode ' + lpEsc(L.periode.dari) + ' s.d. ' + lpEsc(L.periode.sampai), 2500);
+        if (L.sibukExcel) return;
+        var btn = lp('lpPeriodeExcel');
+        L.sibukExcel = true; btn.disabled = true;
+        lp('lpPeriodeExcelStatus').innerText = 'Membuat Excel...';
+        lpApi({ action: 'webLaporanExcel', jenis: 'periode', dari: L.periode.dari, sampai: L.periode.sampai }, 180000).then(function (r) {
+          L.sibukExcel = false; btn.disabled = false;
+          if (!r || r.status !== 'SUKSES' || !r.base64) {
+            var msg = (r && r.pesan) || 'Gagal membuat Excel.';
+            lp('lpPeriodeExcelStatus').innerText = msg;
+            toast('err', 'Gagal membuat Excel', msg, 5000); return;
+          }
+          try {
+            lpUnduhBiner(r.base64, r.namaFile, r.mime);
+            lp('lpPeriodeExcelStatus').innerText = '';
+            toast('ok', 'Excel diunduh', r.namaFile || '', 2600);
+          } catch (eUnduh) {
+            var em = 'Gagal mengunduh Excel: ' + ((eUnduh && eUnduh.message) || eUnduh);
+            lp('lpPeriodeExcelStatus').innerText = em;
+            toast('err', 'Gagal mengunduh Excel', em, 4500);
+          }
+        }).catch(function (e) {
+          L.sibukExcel = false; btn.disabled = false;
+          var msg = lpPesanErr(e);
+          lp('lpPeriodeExcelStatus').innerText = msg;
+          toast('err', 'Gagal membuat Excel', msg, 4500);
+        });
       }
       function lpPdfPeriodeKlik() {
         if (!L.periode) { toast('warn', 'Belum ada laporan', '', 2500); return; }
@@ -18668,7 +18600,7 @@ function ntDeteksiTepi(cv) {
             toast('err', 'Gagal membuat PDF', msg, 5000); return;
           }
           try {
-            lpUnduhPdf(r.base64, r.namaFile, r.mime);
+            lpUnduhBiner(r.base64, r.namaFile, r.mime);
             lp('lpPeriodePdfStatus').innerText = '';
             toast('ok', 'PDF diunduh', r.namaFile || '', 2600);
           } catch (eUnduh) {
@@ -18896,100 +18828,39 @@ function ntDeteksiTepi(cv) {
       function lpRenderProject(r) {
         lp('lpProjectHasil').innerHTML = lpRingkasanCard(r) + lpRincianCard(r) + lpTagihanCard(r) + lpPengeluaranCard(r) + lpTenagaKerjaCard(r);
       }
-      function lpCsvProject(r) {
-        var rows = [], rg = r.ringkasan || {}, pr = r.proyek || {}, rb = r.rincianBiaya || {}, tp = r.terminPembayaran || {}, pg = r.pengeluaran || {}, tk = r.tenagaKerja || {};
-        rows.push(['LAPORAN KEUANGAN PROYEK']);
-        rows.push(['Proyek', pr.nama, 'Klien', pr.klien, 'No. Kontrak/PO', pr.noKontrak, 'Lokasi', pr.lokasi]);
-        rows.push(['Progress', lpCsvNum(pr.progress) + '%', 'Posisi data', pr.posisiData]);
-        rows.push([]);
-        rows.push(['RINGKASAN - KPI']);
-        (rg.kpi || []).forEach(function (k) { rows.push([k.judul, lpCsvNum(k.nilai), k.sub]); });
-        rows.push([]);
-        rows.push(['INFORMASI PROYEK']);
-        (rg.informasiProyek || []).forEach(function (x) { rows.push([x.label, x.tipe === 'rp' ? lpCsvNum(x.nilai) : x.nilai]); });
-        rows.push([]);
-        rows.push(['UANG MASUK & TAGIHAN']);
-        (rg.uangMasuk || []).forEach(function (x) { rows.push([x.label, x.tipe === 'teks' ? x.nilai : lpCsvNum(x.nilai)]); });
-        rows.push([]);
-        rows.push(['LABA RUGI']);
-        (rg.labaRugi || []).forEach(function (x) { rows.push([x.label, x.tipe === 'persen' ? lpCsvPersen(x.nilai) : lpCsvNum(x.nilai)]); });
-        rows.push(['Posisi kas', rg.posisiKas]);
-        rows.push([]);
-        rows.push(['CATATAN PENTING']);
-        (rg.catatan || []).forEach(function (c, i) { rows.push([i + 1, c]); });
-        rows.push([]);
-        rows.push(['RINCIAN BIAYA - PER KATEGORI']);
-        rows.push(['No', 'Kategori Biaya', 'Keterangan', 'Porsi', 'Jumlah']);
-        (rb.kategori || []).forEach(function (x) { rows.push([x.no, x.kategori, x.keterangan, lpCsvPersen(x.porsi), lpCsvNum(x.jumlah)]); });
-        rows.push(['', 'TOTAL BIAYA PROYEK', '', '', lpCsvNum(rb.total)]);
-        rows.push([]);
-        rows.push(['RINCIAN BIAYA - PER BULAN']);
-        rows.push(['No', 'Bulan', 'Transaksi', 'Jumlah']);
-        (rb.perBulan || []).forEach(function (x) { rows.push([x.no, x.bulan, lpCsvNum(x.jumlahTransaksi), lpCsvNum(x.total)]); });
-        rows.push(['', 'TOTAL', lpCsvNum(rb.totalTransaksi), lpCsvNum(rb.totalBulan)]);
-        rows.push([]);
-        rows.push(['TAGIHAN (INVOICE SCAN BERKAS)']);
-        rows.push(['No', 'Tanggal', 'No Invoice', 'Perihal', 'Tujuan', 'Nilai', 'Keterangan', 'Link']);
-        (tp.tagihan || []).forEach(function (x) { rows.push([x.no, x.tanggal, x.nomor, x.perihal, x.tujuan, lpCsvNum(x.nilai), x.keterangan, x.link]); });
-        rows.push(['', '', '', '', 'TOTAL', lpCsvNum(tp.totalTagihan), '', '']);
-        rows.push([]);
-        rows.push(['STATUS PEMBAYARAN (DATA TERMIN)']);
-        rows.push(['No', 'Tahap', 'No Invoice', 'Tgl Invoice', 'Tgl Dana Masuk', 'Harus Dibayar', 'Sudah Diterima', 'Belum Diterima', 'Status']);
-        (tp.status || []).forEach(function (s) { rows.push([s.no, s.tahap, s.noInvoice, s.tglInvoice, s.tglDanaMasuk, lpCsvNum(s.harusDibayar), lpCsvNum(s.sudahDiterima), lpCsvNum(s.belumDiterima), s.status]); });
-        var stt = tp.statusTotal || {};
-        rows.push(['', '', '', '', 'TOTAL', '', lpCsvNum(stt.sudahDiterima), lpCsvNum(stt.belumDiterima), '']);
-        rows.push([]);
-        rows.push(['PENJELASAN ISTILAH']);
-        (tp.penjelasan || []).forEach(function (x, i) { rows.push([i + 1, x]); });
-        rows.push([]);
-        var rt = tp.retensi || {};
-        rows.push(['RETENSI ' + lpCsvNum(rt.persen) + '%']);
-        rows.push(['DPP Retensi', lpCsvNum(rt.dpp)]);
-        rows.push(['PPN', lpCsvNum(rt.ppn)]);
-        rows.push(['DPP + PPN', lpCsvNum(rt.dppPlusPpn)]);
-        rows.push(['PPh', lpCsvNum(rt.pph)]);
-        rows.push(['Netto Diterima', lpCsvNum(rt.netto)]);
-        rows.push([]);
-        rows.push(['DAFTAR PENGELUARAN']);
-        rows.push(['No', 'Tanggal', 'Kategori Biaya', 'Uraian', 'Jumlah', 'Status Bayar', 'Sumber']);
-        (pg.daftar || []).forEach(function (x) { rows.push([x.no, x.tanggal, x.kategori, x.uraian, lpCsvNum(x.jumlah), x.statusBayar, x.sumber]); });
-        rows.push(['', '', '', 'TOTAL', lpCsvNum(pg.total), '', '']);
-        rows.push([]);
-        rows.push(['REKAP TENAGA KERJA']);
-        rows.push(['Scan', lpCsvNum(tk.scan), 'Pekerja', lpCsvNum(tk.pekerja), 'Upah', lpCsvNum(tk.upah)]);
-        rows.push([]);
-        rows.push(['REKAP PER BULAN']);
-        rows.push(['No', 'Bulan', 'Scan', 'Jumlah Scan (Hari)', 'Upah Harian', 'Lembur', 'Total Upah']);
-        (tk.perBulan || []).forEach(function (x) { rows.push([x.no, x.bulan, lpCsvNum(x.scan), lpCsvNum(x.jumlahScan), lpCsvNum(x.upahHarian), lpCsvNum(x.upahLembur), lpCsvNum(x.totalUpah)]); });
-        var tb = tk.totalBulan || {};
-        rows.push(['', 'TOTAL', lpCsvNum(tb.scan), lpCsvNum(tb.jumlahScan), lpCsvNum(tb.upahHarian), lpCsvNum(tb.upahLembur), lpCsvNum(tb.totalUpah)]);
-        rows.push([]);
-        var um = tk.uangMakan || {};
-        rows.push(['UANG MAKAN & MINUM']);
-        rows.push(['Hari kerja', lpCsvNum(um.hariKerja), 'Tarif per hari kerja', lpCsvNum(um.tarifHariKerja)]);
-        rows.push(['Jumlah hari absensi', lpCsvNum(um.jumlahHariAbsensi), 'Tarif per hari absensi', lpCsvNum(um.tarifHariAbsensi)]);
-        rows.push(['Total uang makan & minum', lpCsvNum(um.jumlah)]);
-        rows.push([]);
-        rows.push(['RINCIAN UPAH TENAGA KERJA']);
-        rows.push(['Komponen', 'Dasar', 'Jumlah']);
-        (tk.rincian || []).forEach(function (x) { rows.push([x.komponen, x.dasar, lpCsvNum(x.jumlah)]); });
-        rows.push(['TOTAL BIAYA TENAGA KERJA', '', lpCsvNum(tk.totalBiaya)]);
-        rows.push([]);
-        rows.push(['RINCIAN PER PEKERJA']);
-        rows.push(['No', 'Nama', 'Scan', 'Hari', 'Upah Harian', 'Lembur', 'Total Upah']);
-        (tk.pekerjaList || []).forEach(function (x) { rows.push([x.no, x.nama, lpCsvNum(x.scan), lpCsvNum(x.hari), lpCsvNum(x.upahHarian), lpCsvNum(x.upahLembur), lpCsvNum(x.totalUpah)]); });
-        rows.push(['', 'TOTAL', '', '', '', '', lpCsvNum(tk.upah)]);
-        return lpCsv(rows);
-      }
       function lpCetakProject() {
         if (!L.project) { toast('warn', 'Belum ada laporan', '', 2500); return; }
         window.print();
       }
-      function lpCsvProjectKlik() {
+      function lpExcelProjectKlik() {
         if (!L.project) { toast('warn', 'Belum ada laporan', '', 2500); return; }
-        var nm = String((L.project.proyek || {}).nama || 'Proyek').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'Proyek';
-        lpUnduhCsv('Laporan-Proyek-' + nm + '.csv', lpCsvProject(L.project));
-        toast('ok', 'CSV diunduh', 'Laporan proyek ' + ((L.project.proyek || {}).nama || ''), 2500);
+        if (L.sibukExcelProject) return;
+        var btn = lp('lpProyekExcel');
+        var nama = (L.project.proyek || {}).nama || L.proyekDipilih;
+        L.sibukExcelProject = true; btn.disabled = true;
+        lp('lpProjectExcelStatus').innerText = 'Membuat Excel...';
+        lpApi({ action: 'webLaporanExcel', jenis: 'project', proyek: nama }, 180000).then(function (r) {
+          L.sibukExcelProject = false; btn.disabled = false;
+          if (!r || r.status !== 'SUKSES' || !r.base64) {
+            var msg = (r && r.pesan) || 'Gagal membuat Excel.';
+            lp('lpProjectExcelStatus').innerText = msg;
+            toast('err', 'Gagal membuat Excel', msg, 5000); return;
+          }
+          try {
+            lpUnduhBiner(r.base64, r.namaFile, r.mime);
+            lp('lpProjectExcelStatus').innerText = '';
+            toast('ok', 'Excel diunduh', r.namaFile || '', 2600);
+          } catch (eUnduh) {
+            var em = 'Gagal mengunduh Excel: ' + ((eUnduh && eUnduh.message) || eUnduh);
+            lp('lpProjectExcelStatus').innerText = em;
+            toast('err', 'Gagal mengunduh Excel', em, 4500);
+          }
+        }).catch(function (e) {
+          L.sibukExcelProject = false; btn.disabled = false;
+          var msg = lpPesanErr(e);
+          lp('lpProjectExcelStatus').innerText = msg;
+          toast('err', 'Gagal membuat Excel', msg, 4500);
+        });
       }
       function lpPdfProjectKlik() {
         if (!L.project) { toast('warn', 'Belum ada laporan', '', 2500); return; }
@@ -19006,7 +18877,7 @@ function ntDeteksiTepi(cv) {
             toast('err', 'Gagal membuat PDF', msg, 5000); return;
           }
           try {
-            lpUnduhPdf(r.base64, r.namaFile, r.mime);
+            lpUnduhBiner(r.base64, r.namaFile, r.mime);
             lp('lpProjectPdfStatus').innerText = '';
             toast('ok', 'PDF diunduh', r.namaFile || '', 2600);
           } catch (eUnduh) {
@@ -19174,6 +19045,7 @@ function ntDeteksiTepi(cv) {
         var seq = ++L.seqProject;
         lpStatus('Memuat laporan proyek...');
         lp('lpProjectPdfStatus').innerText = '';
+        lp('lpProjectExcelStatus').innerText = '';
         lpApi({ action: 'webLaporanProject', proyek: pilih }, 120000).then(function (r) {
           if (seq !== L.seqProject) return;
           if (r && r.daftarProyek) L.daftarProyek = r.daftarProyek;
@@ -19346,12 +19218,12 @@ function ntDeteksiTepi(cv) {
         lp('lpQuickBulanLalu').addEventListener('click', function () { lpQuick('lalu'); });
         lp('lpBtnTampilPeriode').addEventListener('click', lpMuatPeriode);
         lp('lpPeriodeCetak').addEventListener('click', lpCetakPeriode);
-        lp('lpPeriodeCsv').addEventListener('click', lpCsvPeriodeKlik);
+        lp('lpPeriodeExcel').addEventListener('click', lpExcelPeriodeKlik);
         lp('lpPeriodePdf').addEventListener('click', lpPdfPeriodeKlik);
-        lp('lpBtnTampilProject').addEventListener('click', function () { lp('lpProjectPdfStatus').innerText = ''; lpTampilProject(); });
-        lp('lpProyekPilih').addEventListener('change', function () { lp('lpProjectPdfStatus').innerText = ''; lpTampilProject(lp('lpProyekPilih').value); });
+        lp('lpBtnTampilProject').addEventListener('click', function () { lp('lpProjectPdfStatus').innerText = ''; lp('lpProjectExcelStatus').innerText = ''; lpTampilProject(); });
+        lp('lpProyekPilih').addEventListener('change', function () { lp('lpProjectPdfStatus').innerText = ''; lp('lpProjectExcelStatus').innerText = ''; lpTampilProject(lp('lpProyekPilih').value); });
         lp('lpProyekCetak').addEventListener('click', lpCetakProject);
-        lp('lpProyekCsv').addEventListener('click', lpCsvProjectKlik);
+        lp('lpProyekExcel').addEventListener('click', lpExcelProjectKlik);
         lp('lpProyekPdf').addEventListener('click', lpPdfProjectKlik);
         lp('lpBtnSimpanPgl').addEventListener('click', lpSimpanPgl);
         lp('lpBtnBatalPgl').addEventListener('click', lpResetPgl);
@@ -19374,7 +19246,7 @@ function ntDeteksiTepi(cv) {
         lpMuatPeriode();
       }
       function lpTutup() {
-        L.sibukPdf = false; L.sibukPdfProject = false;
+        L.sibukPdf = false; L.sibukPdfProject = false; L.sibukExcel = false; L.sibukExcelProject = false;
       }
 
       return { jalan: lpJalan, tutup: lpTutup, jalanTambah: tpJalan };
